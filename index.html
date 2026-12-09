@@ -1799,6 +1799,8 @@
       const PRISTINE_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
       const STORAGE_KEY = 'ryans_christmas_wishlist_2026_draft_v1';
+      const MY_CLAIMS_KEY = 'ryans_christmas_wishlist_2026_my_claims_v1';
+      const SPOILER_FREE_KEY = 'ryans_christmas_wishlist_2026_spoiler_free_v1';
 
       // Safe JSON helpers
       function readEmbeddedData() {
@@ -1875,6 +1877,17 @@
         return (slug || 'item') + '-' + Math.random().toString(36).slice(2, 6);
       }
 
+      function generateClaimToken() {
+        try {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+        } catch {
+          // Fallback below
+        }
+        return 'tok-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+      }
+
       // Application State
       const embeddedData = readEmbeddedData();
       const embeddedFingerprint = JSON.stringify(embeddedData);
@@ -1883,6 +1896,75 @@
       let isEditing = false;
       let activeCategory = 'ALL';
       let activeStore = 'ALL';
+
+      // Claim Sync & Spoiler-Free State
+      let claimedIds = new Set();
+      let myClaims = {};
+      let isSpoilerFree = false;
+      let showClaimed = false;
+      let claimSyncState = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
+      let pendingClaimItem = null;
+      let pendingUnclaimItem = null;
+      let isClaimBusy = false;
+
+      try {
+        const rawClaims = localStorage.getItem(MY_CLAIMS_KEY);
+        if (rawClaims) {
+          const parsedClaims = JSON.parse(rawClaims);
+          if (parsedClaims && typeof parsedClaims === 'object') {
+            myClaims = parsedClaims;
+          }
+        }
+        isSpoilerFree = localStorage.getItem(SPOILER_FREE_KEY) === 'true';
+      } catch {
+        // Ignore storage access errors in private browsing modes
+      }
+
+      function saveMyClaims() {
+        try {
+          localStorage.setItem(MY_CLAIMS_KEY, JSON.stringify(myClaims));
+        } catch {
+          // Ignore storage quota / privacy restrictions
+        }
+      }
+
+      function setSpoilerFreeMode(enabled, announce = false) {
+        isSpoilerFree = Boolean(enabled);
+        try {
+          if (isSpoilerFree) {
+            localStorage.setItem(SPOILER_FREE_KEY, 'true');
+          } else {
+            localStorage.removeItem(SPOILER_FREE_KEY);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        if (isSpoilerFree) {
+          showClaimed = false;
+        } else if (isClaimFeatureEnabled() && !isEditing && claimSyncState === 'idle') {
+          fetchClaims();
+        }
+        render();
+        if (announce) {
+          showToast(
+            isSpoilerFree
+              ? 'Spoiler-Free Mode enabled in this browser — claimed gifts are hidden from you.'
+              : 'Spoiler-Free Mode off — showing live gift-giver claim status.'
+          );
+        }
+      }
+
+      function getClaimApiUrl() {
+        return normalizeUrl(state.claimApiUrl || '');
+      }
+
+      function isClaimFeatureEnabled() {
+        return Boolean(getClaimApiUrl());
+      }
+
+      function isSpoilerProtected() {
+        return isEditing || isSpoilerFree;
+      }
 
       // Restore unsaved local draft ONLY if it matches the currently deployed embedded data
       // (so deploying an updated index.html automatically takes precedence over old drafts).
@@ -1930,16 +2012,21 @@
         amazonDesc: document.getElementById('amazon-banner-desc'),
         amazonLink: document.getElementById('amazon-wishlist-link'),
         itemCount: document.getElementById('item-count'),
+        claimControls: document.getElementById('claim-controls'),
         filterPanel: document.getElementById('filter-panel'),
         filterGroups: document.getElementById('filter-groups'),
         btnResetFilters: document.getElementById('btn-reset-filters'),
         grid: document.getElementById('wishlist-grid'),
         unsavedPill: document.getElementById('unsaved-pill'),
         btnDiscardDraft: document.getElementById('btn-discard-draft'),
+        btnToggleSpoiler: document.getElementById('btn-toggle-spoiler'),
+        spoilerToggleLabel: document.getElementById('spoiler-toggle-label'),
         btnToggleCustomize: document.getElementById('btn-toggle-customize'),
         customizeToggleLabel: document.getElementById('customize-toggle-label'),
         btnExitEdit: document.getElementById('btn-exit-edit'),
         btnAddItem: document.getElementById('btn-add-item'),
+        btnClaimSettings: document.getElementById('btn-claim-settings'),
+        claimSyncDot: document.getElementById('claim-sync-dot'),
         btnCopyText: document.getElementById('btn-copy-text'),
         btnDownloadHtml: document.getElementById('btn-download-html'),
         btnEditBanner: document.getElementById('btn-edit-banner'),
@@ -1961,6 +2048,18 @@
         bannerFieldTitle: document.getElementById('banner-field-title'),
         bannerFieldDesc: document.getElementById('banner-field-desc'),
         bannerFieldUrl: document.getElementById('banner-field-url'),
+        claimModal: document.getElementById('claim-modal'),
+        claimModalItemTitle: document.getElementById('claim-modal-item-title'),
+        claimModalItemVariant: document.getElementById('claim-modal-item-variant'),
+        btnConfirmClaim: document.getElementById('btn-confirm-claim'),
+        unclaimModal: document.getElementById('unclaim-modal'),
+        unclaimModalItemTitle: document.getElementById('unclaim-modal-item-title'),
+        btnConfirmUnclaim: document.getElementById('btn-confirm-unclaim'),
+        claimSettingsModal: document.getElementById('claim-settings-modal'),
+        claimSettingsForm: document.getElementById('claim-settings-form'),
+        claimFieldUrl: document.getElementById('claim-field-url'),
+        btnTestClaimUrl: document.getElementById('btn-test-claim-url'),
+        claimTestResult: document.getElementById('claim-test-result'),
         toastRegion: document.getElementById('toast-region')
       };
 
@@ -2009,6 +2108,180 @@
         dom.btnDiscardDraft.hidden = !dirty;
       }
 
+      // Live Gift Claim Sync (Google Apps Script Web App)
+      async function fetchClaims() {
+        const apiUrl = getClaimApiUrl();
+        if (!apiUrl || isSpoilerProtected()) {
+          claimSyncState = 'idle';
+          return;
+        }
+        claimSyncState = 'loading';
+        renderClaimControls();
+        try {
+          const sep = apiUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${apiUrl}${sep}t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data || data.ok !== true || !Array.isArray(data.claimedIds)) {
+            throw new Error('Unexpected response format');
+          }
+          claimedIds = new Set(data.claimedIds.map((id) => String(id).trim()).filter(Boolean));
+          claimSyncState = 'ready';
+        } catch (err) {
+          console.warn('Unable to sync gift claims:', err);
+          claimSyncState = 'error';
+        }
+        render();
+      }
+
+      async function postClaimAction(payload) {
+        const apiUrl = getClaimApiUrl();
+        if (!apiUrl) throw new Error('Claim sync is not configured');
+        // Use text/plain to stay a CORS-simple request for Google Apps Script Web Apps
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+
+      async function confirmClaimPendingItem() {
+        if (!pendingClaimItem || isClaimBusy) return;
+        const item = pendingClaimItem;
+        isClaimBusy = true;
+        dom.btnConfirmClaim.disabled = true;
+        dom.btnConfirmClaim.textContent = 'Saving...';
+
+        const token = myClaims[item.id] || generateClaimToken();
+        try {
+          const data = await postClaimAction({
+            action: 'claim',
+            itemId: item.id,
+            itemTitle: item.title,
+            claimToken: token
+          });
+
+          if (Array.isArray(data.claimedIds)) {
+            claimedIds = new Set(data.claimedIds.map((id) => String(id).trim()).filter(Boolean));
+          }
+
+          if (data.ok) {
+            myClaims[item.id] = token;
+            saveMyClaims();
+            claimedIds.add(item.id);
+            claimSyncState = 'ready';
+            closeModal(dom.claimModal);
+            render();
+            showToast('Marked as claimed — hidden from other shoppers!');
+          } else if (data.error === 'already_claimed') {
+            claimedIds.add(item.id);
+            claimSyncState = 'ready';
+            closeModal(dom.claimModal);
+            render();
+            showToast('Good timing — someone else already claimed this gift!');
+          } else {
+            throw new Error(data.error || 'Unable to claim item');
+          }
+        } catch (err) {
+          console.error('Claim error:', err);
+          showToast('Could not save claim right now. Please try again.');
+        } finally {
+          isClaimBusy = false;
+          dom.btnConfirmClaim.disabled = false;
+          dom.btnConfirmClaim.textContent = 'Yes, Mark as Claimed';
+        }
+      }
+
+      async function confirmUnclaimPendingItem() {
+        if (!pendingUnclaimItem || isClaimBusy) return;
+        const item = pendingUnclaimItem;
+        const token = myClaims[item.id];
+        if (!token) {
+          closeModal(dom.unclaimModal);
+          showToast('This claim was saved on another device.');
+          return;
+        }
+
+        isClaimBusy = true;
+        dom.btnConfirmUnclaim.disabled = true;
+        dom.btnConfirmUnclaim.textContent = 'Updating...';
+
+        try {
+          const data = await postClaimAction({
+            action: 'unclaim',
+            itemId: item.id,
+            claimToken: token
+          });
+
+          if (Array.isArray(data.claimedIds)) {
+            claimedIds = new Set(data.claimedIds.map((id) => String(id).trim()).filter(Boolean));
+          }
+
+          if (data.ok) {
+            delete myClaims[item.id];
+            saveMyClaims();
+            claimedIds.delete(item.id);
+            claimSyncState = 'ready';
+            closeModal(dom.unclaimModal);
+            render();
+            showToast('Claim removed — gift is available again!');
+          } else if (data.error === 'token_mismatch') {
+            delete myClaims[item.id];
+            saveMyClaims();
+            closeModal(dom.unclaimModal);
+            render();
+            showToast('This gift was claimed on another device and cannot be undone here.');
+          } else {
+            throw new Error(data.error || 'Unable to undo claim');
+          }
+        } catch (err) {
+          console.error('Unclaim error:', err);
+          showToast('Could not undo claim right now. Please try again.');
+        } finally {
+          isClaimBusy = false;
+          dom.btnConfirmUnclaim.disabled = false;
+          dom.btnConfirmUnclaim.textContent = 'Yes, Make Available Again';
+        }
+      }
+
+      async function testClaimEndpoint() {
+        const candidateUrl = normalizeUrl(dom.claimFieldUrl.value);
+        dom.claimTestResult.className = 'sync-test-result is-visible';
+        if (!candidateUrl) {
+          dom.claimTestResult.classList.add('is-err');
+          dom.claimTestResult.textContent = 'Please paste a valid https:// Google Apps Script Web App URL first.';
+          return;
+        }
+        dom.btnTestClaimUrl.disabled = true;
+        dom.claimTestResult.textContent = 'Testing connection...';
+        try {
+          const sep = candidateUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${candidateUrl}${sep}t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data && data.ok === true && Array.isArray(data.claimedIds)) {
+            dom.claimTestResult.classList.add('is-ok');
+            dom.claimTestResult.textContent = 'Connected! Your Google Sheet claim sync is working (claimed items are kept hidden here so nothing is spoiled).';
+          } else {
+            throw new Error('Endpoint did not return { ok: true, claimedIds: [...] }');
+          }
+        } catch (err) {
+          dom.claimTestResult.classList.add('is-err');
+          dom.claimTestResult.textContent = 'Could not reach that URL. Make sure you deployed the Apps Script as a Web App with access set to "Anyone" and copied the /exec link.';
+        } finally {
+          dom.btnTestClaimUrl.disabled = false;
+        }
+      }
+
       function setEditMode(enabled) {
         isEditing = Boolean(enabled);
         dom.body.classList.toggle('is-editing', isEditing);
@@ -2017,7 +2290,10 @@
           ? 'Exit Customize Mode'
           : 'Customize / Export HTML';
         if (isEditing) {
+          showClaimed = false;
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (isClaimFeatureEnabled() && !isSpoilerFree && claimSyncState === 'idle') {
+          fetchClaims();
         }
         render();
       }
@@ -2166,19 +2442,130 @@
         });
       }
 
+      function renderClaimControls() {
+        const enabled = isClaimFeatureEnabled();
+        dom.claimSyncDot.hidden = !enabled;
+        dom.btnToggleSpoiler.hidden = !enabled;
+        dom.btnToggleSpoiler.classList.toggle('is-active', isSpoilerFree);
+        dom.btnToggleSpoiler.setAttribute('aria-pressed', String(isSpoilerFree));
+        dom.spoilerToggleLabel.textContent = isSpoilerFree
+          ? 'Spoiler-Free Mode: On'
+          : 'Spoiler-Free Mode';
+
+        dom.claimControls.replaceChildren();
+        if (!enabled) return;
+
+        if (isSpoilerProtected()) {
+          if (!isEditing) {
+            const pill = document.createElement('span');
+            pill.className = 'spoiler-pill';
+            pill.appendChild(createSvg([
+              { tag: 'path', d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94' },
+              { tag: 'path', d: 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19' },
+              { tag: 'line', x1: '1', y1: '1', x2: '23', y2: '23' }
+            ]));
+            const label = document.createElement('span');
+            label.textContent = 'Spoiler-Free Mode On';
+            pill.appendChild(label);
+            dom.claimControls.appendChild(pill);
+          }
+          return;
+        }
+
+        if (claimSyncState === 'loading') {
+          const loadingPill = document.createElement('span');
+          loadingPill.className = 'claim-status-pill';
+          loadingPill.textContent = 'Checking availability...';
+          dom.claimControls.appendChild(loadingPill);
+          return;
+        }
+
+        if (claimSyncState === 'error') {
+          const errPill = document.createElement('span');
+          errPill.className = 'claim-status-pill is-error';
+          errPill.textContent = 'Availability sync unavailable';
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'claimed-toggle-btn';
+          retryBtn.textContent = 'Retry';
+          retryBtn.addEventListener('click', () => fetchClaims());
+          dom.claimControls.append(errPill, retryBtn);
+          return;
+        }
+
+        const claimedItems = state.items.filter((item) => claimedIds.has(item.id));
+        if (claimedItems.length > 0) {
+          const hasOwnClaim = claimedItems.some((item) => Boolean(myClaims[item.id]));
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'claimed-toggle-btn' + (showClaimed ? ' is-active' : '');
+          toggleBtn.setAttribute('aria-pressed', String(showClaimed));
+
+          if (hasOwnClaim && !showClaimed) {
+            const dot = document.createElement('span');
+            dot.className = 'claimed-toggle-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            toggleBtn.appendChild(dot);
+          }
+
+          const icon = createSvg(
+            showClaimed
+              ? [
+                  { tag: 'path', d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94' },
+                  { tag: 'line', x1: '1', y1: '1', x2: '23', y2: '23' }
+                ]
+              : [
+                  { tag: 'path', d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z' },
+                  { tag: 'circle', cx: '12', cy: '12', r: '3' }
+                ]
+          );
+          const text = document.createElement('span');
+          text.textContent = showClaimed
+            ? `Hide claimed (${claimedItems.length})`
+            : `Show ${claimedItems.length} claimed`;
+          toggleBtn.append(icon, text);
+          toggleBtn.addEventListener('click', () => {
+            showClaimed = !showClaimed;
+            render();
+          });
+          dom.claimControls.appendChild(toggleBtn);
+        }
+      }
+
       function renderCards() {
         const filtered = getFilteredItems();
         const total = state.items.length;
+        const claimsActive = isClaimFeatureEnabled() && !isSpoilerProtected();
 
-        if (filtered.length === total) {
+        const availableTotal = claimsActive
+          ? state.items.filter((item) => !claimedIds.has(item.id)).length
+          : total;
+        const availableFiltered = claimsActive
+          ? filtered.filter((item) => !claimedIds.has(item.id))
+          : filtered;
+        const claimedFiltered = claimsActive
+          ? filtered.filter((item) => claimedIds.has(item.id))
+          : [];
+
+        const displayed = claimsActive
+          ? (showClaimed ? [...availableFiltered, ...claimedFiltered] : availableFiltered)
+          : filtered;
+
+        if (claimsActive && availableTotal < total && !showClaimed) {
+          if (displayed.length === availableTotal) {
+            dom.itemCount.textContent = availableTotal === 1 ? '1 available' : `${availableTotal} available`;
+          } else {
+            dom.itemCount.textContent = `${displayed.length} of ${availableTotal} available`;
+          }
+        } else if (displayed.length === total) {
           dom.itemCount.textContent = total === 1 ? '1 item' : `${total} items`;
         } else {
-          dom.itemCount.textContent = `${filtered.length} of ${total} items`;
+          dom.itemCount.textContent = `${displayed.length} of ${total} items`;
         }
 
         dom.grid.replaceChildren();
 
-        if (filtered.length === 0) {
+        if (displayed.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'empty-state';
           const h3 = document.createElement('h3');
@@ -2198,32 +2585,65 @@
               addBtn.addEventListener('click', () => openItemModal(null));
               empty.appendChild(addBtn);
             }
+          } else if (claimsActive && availableTotal === 0 && !showClaimed) {
+            h3.textContent = 'All highlighted picks have been claimed!';
+            p.textContent = 'Check out the full Amazon Wishlist above for more gift ideas — or reveal claimed items if you need to undo one.';
+            const actions = document.createElement('div');
+            actions.className = 'empty-actions';
+            const revealBtn = document.createElement('button');
+            revealBtn.type = 'button';
+            revealBtn.className = 'btn btn-secondary';
+            revealBtn.textContent = 'Show Claimed Items';
+            revealBtn.addEventListener('click', () => {
+              showClaimed = true;
+              render();
+            });
+            actions.appendChild(revealBtn);
+            empty.append(h3, p, actions);
           } else {
-            h3.textContent = 'No matching items';
-            p.textContent = 'No wishlist picks match the selected category and store combination.';
+            h3.textContent = 'No matching available items';
+            p.textContent = claimedFiltered.length > 0 && !showClaimed
+              ? 'Matching items in this filter have already been claimed.'
+              : 'No wishlist picks match the selected category and store combination.';
+            const actions = document.createElement('div');
+            actions.className = 'empty-actions';
             const clearBtn = document.createElement('button');
             clearBtn.type = 'button';
             clearBtn.className = 'btn btn-secondary';
-            clearBtn.textContent = 'Show All Items';
+            clearBtn.textContent = 'Show All Available';
             clearBtn.addEventListener('click', () => {
               activeCategory = 'ALL';
               activeStore = 'ALL';
               render();
             });
-            empty.append(h3, p, clearBtn);
+            actions.appendChild(clearBtn);
+            if (claimedFiltered.length > 0 && !showClaimed) {
+              const revealBtn = document.createElement('button');
+              revealBtn.type = 'button';
+              revealBtn.className = 'btn btn-secondary';
+              revealBtn.textContent = `Show ${claimedFiltered.length} Claimed`;
+              revealBtn.addEventListener('click', () => {
+                showClaimed = true;
+                render();
+              });
+              actions.appendChild(revealBtn);
+            }
+            empty.append(h3, p, actions);
           }
 
           dom.grid.appendChild(empty);
           return;
         }
 
-        filtered.forEach((item) => {
+        displayed.forEach((item) => {
           const realIndex = state.items.findIndex((x) => x.id === item.id);
           const storeName = (item.store || inferStoreFromUrl(item.url)).trim();
           const safeUrl = normalizeUrl(item.url);
+          const isClaimed = claimsActive && claimedIds.has(item.id);
+          const isMine = isClaimed && Boolean(myClaims[item.id]);
 
           const card = document.createElement('article');
-          card.className = 'wish-card';
+          card.className = 'wish-card' + (isClaimed ? ' is-claimed' : '');
 
           // Top badges & price
           const cardTop = document.createElement('div');
@@ -2231,6 +2651,13 @@
 
           const badges = document.createElement('div');
           badges.className = 'card-badges';
+
+          if (isClaimed) {
+            const claimedBadge = document.createElement('span');
+            claimedBadge.className = 'badge ' + (isMine ? 'badge-claimed-you' : 'badge-claimed');
+            claimedBadge.textContent = isMine ? 'Claimed by You' : 'Claimed';
+            badges.appendChild(claimedBadge);
+          }
 
           if (item.category) {
             const catBadge = document.createElement('span');
@@ -2291,9 +2718,12 @@
             card.appendChild(notesBox);
           }
 
-          // Footer: View / Buy + Optional Customize Controls
+          // Footer: View / Buy + Optional Claim Controls + Optional Customize Controls
           const footer = document.createElement('div');
           footer.className = 'card-footer';
+
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'card-actions-row';
 
           const buyLink = document.createElement('a');
           buyLink.className = 'btn btn-primary buy-btn';
@@ -2307,7 +2737,55 @@
             { tag: 'polyline', points: '7 7 17 7 17 17' }
           ], { className: 'arrow-icon', strokeWidth: '2.2' });
           buyLink.append(buyLabel, arrowIcon);
-          footer.appendChild(buyLink);
+          actionsWrap.appendChild(buyLink);
+
+          if (claimsActive && claimSyncState !== 'error') {
+            if (isClaimed) {
+              if (isMine) {
+                const undoBtn = document.createElement('button');
+                undoBtn.type = 'button';
+                undoBtn.className = 'btn claim-btn is-undo';
+                undoBtn.appendChild(createSvg([
+                  { tag: 'polyline', points: '9 14 4 9 9 4' },
+                  { tag: 'path', d: 'M20 20v-7a4 4 0 0 0-4-4H4' }
+                ]));
+                const undoLabel = document.createElement('span');
+                undoLabel.textContent = 'Undo My Claim';
+                undoBtn.appendChild(undoLabel);
+                undoBtn.addEventListener('click', () => openUnclaimModal(item));
+                actionsWrap.appendChild(undoBtn);
+              } else {
+                const note = document.createElement('div');
+                note.className = 'claimed-other-note';
+                note.appendChild(createSvg([
+                  { tag: 'path', d: 'M20 6L9 17l-5-5' }
+                ], { strokeWidth: '2.4' }));
+                const noteText = document.createElement('span');
+                noteText.textContent = 'Already claimed by another gift-giver';
+                note.appendChild(noteText);
+                actionsWrap.appendChild(note);
+              }
+            } else {
+              const claimBtn = document.createElement('button');
+              claimBtn.type = 'button';
+              claimBtn.className = 'btn claim-btn';
+              claimBtn.disabled = claimSyncState === 'loading';
+              claimBtn.appendChild(createSvg([
+                { tag: 'path', d: 'M20 12v10H4V12' },
+                { tag: 'path', d: 'M2 7h20v5H2z' },
+                { tag: 'path', d: 'M12 22V7' },
+                { tag: 'path', d: 'M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z' },
+                { tag: 'path', d: 'M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' }
+              ]));
+              const claimLabel = document.createElement('span');
+              claimLabel.textContent = "I'm Getting This";
+              claimBtn.appendChild(claimLabel);
+              claimBtn.addEventListener('click', () => openClaimModal(item));
+              actionsWrap.appendChild(claimBtn);
+            }
+          }
+
+          footer.appendChild(actionsWrap);
 
           // Edit / Reorder / Remove bar (shown only when body.is-editing)
           const editControls = document.createElement('div');
@@ -2386,6 +2864,7 @@
 
       function render() {
         renderHeaderAndBanner();
+        renderClaimControls();
         renderFilters();
         renderSuggestions();
         renderCards();
@@ -2450,6 +2929,32 @@
         openModal(dom.bannerModal, dom.bannerFieldTitle);
       }
 
+      function openClaimModal(item) {
+        pendingClaimItem = item;
+        dom.claimModalItemTitle.textContent = item.title;
+        if (item.variant) {
+          dom.claimModalItemVariant.textContent = `Preferred: ${item.variant}`;
+          dom.claimModalItemVariant.hidden = false;
+        } else {
+          dom.claimModalItemVariant.textContent = '';
+          dom.claimModalItemVariant.hidden = true;
+        }
+        openModal(dom.claimModal, dom.btnConfirmClaim);
+      }
+
+      function openUnclaimModal(item) {
+        pendingUnclaimItem = item;
+        dom.unclaimModalItemTitle.textContent = item.title;
+        openModal(dom.unclaimModal, dom.btnConfirmUnclaim);
+      }
+
+      function openClaimSettingsModal() {
+        dom.claimFieldUrl.value = state.claimApiUrl || '';
+        dom.claimTestResult.className = 'sync-test-result';
+        dom.claimTestResult.textContent = '';
+        openModal(dom.claimSettingsModal, dom.claimFieldUrl);
+      }
+
       // Export Updated Standalone index.html
       function buildExportHtml() {
         const parser = new DOMParser();
@@ -2465,6 +2970,13 @@
         if (grid) grid.replaceChildren();
         const filterGroups = doc.getElementById('filter-groups');
         if (filterGroups) filterGroups.replaceChildren();
+        const claimControls = doc.getElementById('claim-controls');
+        if (claimControls) claimControls.replaceChildren();
+        const claimTestResult = doc.getElementById('claim-test-result');
+        if (claimTestResult) {
+          claimTestResult.className = 'sync-test-result';
+          claimTestResult.textContent = '';
+        }
 
         // Sync static header & banner fallback text in the serialized HTML
         const pageTitle = state.title || "Ryan's Christmas Wishlist 2026";
@@ -2562,12 +3074,17 @@
       }
 
       // Event Listeners
+      dom.btnToggleSpoiler.addEventListener('click', () => setSpoilerFreeMode(!isSpoilerFree, true));
       dom.btnToggleCustomize.addEventListener('click', () => setEditMode(!isEditing));
       dom.btnExitEdit.addEventListener('click', () => setEditMode(false));
       dom.btnAddItem.addEventListener('click', () => openItemModal(null));
+      dom.btnClaimSettings.addEventListener('click', openClaimSettingsModal);
       dom.btnEditBanner.addEventListener('click', openBannerModal);
       dom.btnDownloadHtml.addEventListener('click', downloadUpdatedHtml);
       dom.btnCopyText.addEventListener('click', copyPlainTextList);
+      dom.btnConfirmClaim.addEventListener('click', confirmClaimPendingItem);
+      dom.btnConfirmUnclaim.addEventListener('click', confirmUnclaimPendingItem);
+      dom.btnTestClaimUrl.addEventListener('click', testClaimEndpoint);
 
       dom.btnResetFilters.addEventListener('click', () => {
         activeCategory = 'ALL';
@@ -2652,6 +3169,37 @@
         showToast('Amazon banner updated.');
       });
 
+      dom.claimSettingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = dom.claimFieldUrl.value.trim();
+        if (!raw) {
+          state.claimApiUrl = '';
+          claimedIds = new Set();
+          claimSyncState = 'idle';
+          showClaimed = false;
+          persistDraft();
+          closeModal(dom.claimSettingsModal);
+          render();
+          showToast('Claim sync disabled. Download updated index.html to publish.');
+          return;
+        }
+        const normalized = normalizeUrl(raw);
+        if (!normalized) {
+          showToast('Please enter a valid https:// Google Apps Script Web App URL.');
+          dom.claimFieldUrl.focus();
+          return;
+        }
+        state.claimApiUrl = normalized;
+        claimedIds = new Set();
+        claimSyncState = 'idle';
+        // Automatically turn on Spoiler-Free Mode in the owner's browser so claims stay a surprise
+        setSpoilerFreeMode(true, false);
+        persistDraft();
+        closeModal(dom.claimSettingsModal);
+        render();
+        showToast('Claim sync saved! Spoiler-Free Mode enabled in this browser. Download index.html to publish.');
+      });
+
       // Close modal controls (button, backdrop click, Escape key)
       document.querySelectorAll('[data-close-modal]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2660,7 +3208,7 @@
         });
       });
 
-      [dom.itemModal, dom.bannerModal].forEach((modal) => {
+      [dom.itemModal, dom.bannerModal, dom.claimModal, dom.unclaimModal, dom.claimSettingsModal].forEach((modal) => {
         modal.addEventListener('click', (e) => {
           if (e.target === modal) closeModal(modal);
         });
@@ -2672,8 +3220,11 @@
         }
       });
 
-      // Initial render (clean Guest / Gift-Giver View)
+      // Initial render (clean Guest / Gift-Giver View) + Live Claim Sync
       render();
+      if (isClaimFeatureEnabled() && !isSpoilerProtected()) {
+        fetchClaims();
+      }
     })();
   </script>
 </body>
