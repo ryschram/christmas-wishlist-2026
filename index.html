@@ -253,6 +253,7 @@
       color: var(--ink-secondary);
       font-size: 1rem;
       line-height: 1.65;
+      text-wrap: balance;
     }
 
     /* Editorial Divider */
@@ -335,6 +336,7 @@
       line-height: 1.22;
       margin: 0 0 8px;
       color: #FFFDF8;
+      text-wrap: balance;
     }
 
     .amazon-banner p {
@@ -342,6 +344,7 @@
       color: rgba(250, 246, 238, 0.82);
       font-size: 0.95rem;
       line-height: 1.58;
+      text-wrap: pretty;
     }
 
     .amazon-banner-actions {
@@ -386,6 +389,7 @@
       color: var(--evergreen);
       margin: 0;
       letter-spacing: -0.015em;
+      text-wrap: balance;
     }
 
     .item-count {
@@ -400,6 +404,7 @@
       font-size: 0.9rem;
       color: var(--ink-secondary);
       line-height: 1.5;
+      text-wrap: pretty;
     }
 
     /* Filter Bar */
@@ -582,6 +587,7 @@
       color: var(--ink);
       margin: 0;
       letter-spacing: -0.01em;
+      text-wrap: balance;
     }
 
     .variant-row {
@@ -595,6 +601,7 @@
       font-size: 0.875rem;
       line-height: 1.45;
       color: var(--ink);
+      text-wrap: pretty;
     }
 
     .variant-row svg {
@@ -621,6 +628,7 @@
       line-height: 1.58;
       color: var(--ink-secondary);
       margin: 0;
+      text-wrap: pretty;
     }
 
     .notes-eyebrow {
@@ -701,6 +709,7 @@
       font-style: italic;
       font-size: 1rem;
       color: var(--ink-secondary);
+      text-wrap: balance;
     }
 
     /* Modal Dialog */
@@ -1034,6 +1043,7 @@
       font-size: 0.92rem;
       color: var(--ink-secondary);
       line-height: 1.58;
+      text-wrap: pretty;
     }
 
     .modal-copy:last-child {
@@ -1045,6 +1055,7 @@
       color: var(--ink-muted);
       margin: 0;
       line-height: 1.5;
+      text-wrap: pretty;
     }
 
     .spoiler-toggle.is-active {
@@ -1204,7 +1215,7 @@
         </div>
         <div class="section-controls" id="claim-controls"></div>
       </div>
-      <p class="section-subtitle">Items from other stores — click "I'm Getting This" to mark one off so no one buys a duplicate.</p>
+      <p class="section-subtitle">Items from other stores — click "I'm Getting This" to mark one off so no one buys a&nbsp;duplicate.</p>
 
       <!-- Recipient Filter Controls -->
       <div class="filter-panel" id="filter-panel" aria-label="Filter wishlist items">
@@ -1220,7 +1231,7 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="footer-note">Thank you for thinking of us — wishing you a warm &amp; joyful holiday season.</p>
+      <p class="footer-note">Thank you for thinking of us — wishing you a warm &amp; joyful holiday&nbsp;season.</p>
     </div>
   </footer>
 
@@ -1805,20 +1816,29 @@
         });
       }
 
+      function preventRunt(text) {
+        const str = String(text || '').trim();
+        const words = str.split(/\s+/);
+        if (words.length < 4) return str;
+        const lastTwo = words[words.length - 2] + ' ' + words[words.length - 1];
+        if (lastTwo.length > 22) return str;
+        return str.replace(/\s+([^\s]+)$/, '\u00A0$1');
+      }
+
       function renderHeaderAndBanner() {
         if (state.eyebrow) dom.eyebrow.textContent = state.eyebrow;
         if (state.title) {
-          dom.pageHeading.textContent = state.title;
+          dom.pageHeading.textContent = preventRunt(state.title);
           document.title = state.title;
         }
-        if (state.subtitle) dom.pageSubtitle.textContent = state.subtitle;
+        if (state.subtitle) dom.pageSubtitle.textContent = preventRunt(state.subtitle);
 
         if (state.amazonBanner) {
           if (state.amazonBanner.eyebrow && dom.amazonEyebrow) {
             dom.amazonEyebrow.textContent = state.amazonBanner.eyebrow;
           }
-          dom.amazonTitle.textContent = state.amazonBanner.title || 'Browse Our Amazon Wishlists';
-          dom.amazonDesc.textContent = state.amazonBanner.description || '';
+          dom.amazonTitle.textContent = preventRunt(state.amazonBanner.title || 'Our Amazon Wishlists');
+          dom.amazonDesc.textContent = preventRunt(state.amazonBanner.description || '');
 
           const links = Array.isArray(state.amazonBanner.links) && state.amazonBanner.links.length > 0
             ? state.amazonBanner.links
@@ -2125,7 +2145,7 @@
           // Title
           const titleEl = document.createElement('h3');
           titleEl.className = 'card-title';
-          titleEl.textContent = item.title;
+          titleEl.textContent = preventRunt(item.title);
           card.appendChild(titleEl);
 
           // Preferred Variant / Color
@@ -2140,7 +2160,7 @@
             const variantLabel = document.createElement('span');
             variantLabel.className = 'variant-label';
             variantLabel.textContent = 'Preferred:';
-            variantTextWrap.append(variantLabel, document.createTextNode(item.variant));
+            variantTextWrap.append(variantLabel, document.createTextNode(preventRunt(item.variant)));
             variantRow.append(tagIcon, variantTextWrap);
             card.appendChild(variantRow);
           }
@@ -2152,7 +2172,7 @@
             const eyebrow = document.createElement('span');
             eyebrow.className = 'notes-eyebrow';
             eyebrow.textContent = 'Note';
-            notesBox.append(eyebrow, document.createTextNode(item.notes));
+            notesBox.append(eyebrow, document.createTextNode(preventRunt(item.notes)));
             card.appendChild(notesBox);
           }
 
@@ -2296,13 +2316,15 @@
         if (maxQty > 1) {
           const itemWord = unitSingle ? `1 ${unitSingle}` : '1 of these';
           const totalWord = unitPlural ? `${maxQty} ${unitPlural}` : `${maxQty}`;
-          dom.claimModalCopy.textContent = remaining > 1
-            ? `Marking ${itemWord} as claimed updates the remaining count (up to ${totalWord} welcome). Once all ${maxQty} are claimed, it hides from other shoppers. Neither Ryan nor Jill will see who claimed it.`
-            : `This is the last of ${totalWord} wanted — marking it as claimed will hide it from other shoppers so nobody buys extras. Neither Ryan nor Jill will see who claimed it.`;
-          dom.claimModalSubnote.textContent = 'Changed your mind later? This browser remembers your claim so you can undo it anytime.';
+          dom.claimModalCopy.textContent = preventRunt(
+            remaining > 1
+              ? `Marking ${itemWord} as claimed updates the remaining count (up to ${totalWord} welcome). Once all ${maxQty} are claimed, it hides from other shoppers. Neither Ryan nor Jill will see who claimed it.`
+              : `This is the last of ${totalWord} wanted — marking it as claimed will hide it from other shoppers so nobody buys extras. Neither Ryan nor Jill will see who claimed it.`
+          );
+          dom.claimModalSubnote.textContent = preventRunt('Changed your mind later? This browser remembers your claim so you can undo it anytime.');
         } else {
-          dom.claimModalCopy.textContent = 'Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Neither Ryan nor Jill will see who claimed it.';
-          dom.claimModalSubnote.innerHTML = 'Changed your mind later? This browser remembers your claim — click <strong>Show claimed</strong> above the list to undo it anytime.';
+          dom.claimModalCopy.textContent = preventRunt('Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Neither Ryan nor Jill will see who claimed it.');
+          dom.claimModalSubnote.innerHTML = 'Changed your mind later? This browser remembers your claim — click <strong>Show claimed</strong> above the list to undo it&nbsp;anytime.';
         }
         openModal(dom.claimModal, dom.btnConfirmClaim);
       }
@@ -2311,10 +2333,12 @@
         pendingUnclaimItem = item;
         const maxQty = getMaxQuantity(item);
         const unitSingle = formatUnit(item, 1);
-        dom.unclaimModalItemTitle.textContent = item.title;
-        dom.unclaimModalCopy.textContent = maxQty > 1
-          ? `This will remove 1 of your claims (${unitSingle ? '1 ' + unitSingle : '1 item'}) so another shopper can claim it.`
-          : 'This will put the gift back on the available list so other shoppers can see and claim it.';
+        dom.unclaimModalItemTitle.textContent = preventRunt(item.title);
+        dom.unclaimModalCopy.textContent = preventRunt(
+          maxQty > 1
+            ? `This will remove 1 of your claims (${unitSingle ? '1 ' + unitSingle : '1 item'}) so another shopper can claim it.`
+            : 'This will put the gift back on the available list so other shoppers can see and claim it.'
+        );
         openModal(dom.unclaimModal, dom.btnConfirmUnclaim);
       }
 
