@@ -26,11 +26,9 @@ This optional 2-minute setup lets gift-givers mark highlighted items as **Claime
 6. Copy the **Web app URL** (it ends in `/exec`).
 
 ## Step 4: Connect It to Your Wishlist
-1. Open your wishlist (`index.html`), scroll to the footer, and click **Customize / Export HTML**.
-2. In the top bar, click **Claim Sync**.
-3. Paste your `/exec` Web app URL, click **Test Connection**, and click **Save**.
-   - Your browser will automatically turn on **Spoiler-Free Mode** so you don't see which gifts are claimed.
-4. Click **Download Updated index.html**, replace `index.html` in this folder, and commit + push in GitHub Desktop.
+1. Paste your `/exec` Web app URL into the `"claimApiUrl"` field inside `<script id="wishlist-data">` in `index.html` (or paste the URL in chat and I'll add it for you).
+2. Commit and push in GitHub Desktop.
+3. On your own browser/phone, click **Spoiler-Free Mode** in the page footer once so your browser remembers to hide claimed gift statuses from you.
 
 ## Managing Edge Cases
 - **Accidental claim on another device:** If a family member claims something on their phone and later wants it reset from a different device, you (or a trusted helper) can simply delete that item's row in the `Claims` tab of the Google Sheet.

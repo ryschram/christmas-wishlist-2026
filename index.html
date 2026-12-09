@@ -100,76 +100,6 @@
       padding: 0 22px;
     }
 
-    /* Customize / Editor Sticky Bar (Hidden in Guest View) */
-    .editor-bar {
-      display: none;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(22, 51, 41, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--bg-cream);
-      border-bottom: 1px solid rgba(223, 196, 140, 0.28);
-      box-shadow: 0 8px 24px rgba(22, 51, 41, 0.18);
-    }
-
-    body.is-editing .editor-bar {
-      display: block;
-    }
-
-    .editor-bar-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0;
-    }
-
-    .editor-status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-
-    .editor-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--gold-light);
-      box-shadow: 0 0 0 3px rgba(223, 196, 140, 0.22);
-      flex-shrink: 0;
-    }
-
-    .unsaved-pill {
-      display: none;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(223, 196, 140, 0.2);
-      color: var(--gold-light);
-      border: 1px solid rgba(223, 196, 140, 0.35);
-    }
-
-    .unsaved-pill.is-visible {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .editor-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -223,17 +153,6 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
     }
 
-    .btn-outline-light {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--bg-cream);
-      border-color: rgba(250, 246, 238, 0.25);
-    }
-
-    .btn-outline-light:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(250, 246, 238, 0.45);
-    }
-
     .btn-secondary {
       background: var(--surface);
       color: var(--ink);
@@ -243,36 +162,6 @@
     .btn-secondary:hover {
       background: var(--surface-warm);
       border-color: var(--evergreen);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--ink-secondary);
-      border-color: transparent;
-      padding: 8px 12px;
-      min-height: 36px;
-    }
-
-    .btn-ghost:hover {
-      background: var(--evergreen-tint);
-      color: var(--evergreen);
-    }
-
-    .btn-sm {
-      padding: 6px 11px;
-      min-height: 34px;
-      font-size: 0.8125rem;
-    }
-
-    .btn-danger-ghost {
-      background: transparent;
-      color: var(--danger);
-      border-color: rgba(155, 47, 47, 0.22);
-    }
-
-    .btn-danger-ghost:hover {
-      background: var(--danger-bg);
-      border-color: var(--danger);
     }
 
     /* Masthead / Header */
@@ -431,17 +320,6 @@
       min-height: 48px;
       font-size: 0.9375rem;
       border-radius: 10px;
-    }
-
-    .banner-edit-btn {
-      display: none;
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      min-height: 30px;
-    }
-
-    body.is-editing .banner-edit-btn {
-      display: inline-flex;
     }
 
     /* Section Header + Filter Bar */
@@ -724,107 +602,6 @@
       transform: translate(2px, -2px);
     }
 
-    /* Per-Card Edit Controls (Visible Only in Customize Mode) */
-    .card-edit-controls {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border-strong);
-    }
-
-    body.is-editing .card-edit-controls {
-      display: flex;
-    }
-
-    .card-reorder-group,
-    .card-crud-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink-secondary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .icon-btn:hover:not(:disabled) {
-      border-color: var(--evergreen);
-      color: var(--evergreen);
-      background: var(--evergreen-soft);
-    }
-
-    .icon-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .icon-btn svg {
-      width: 15px;
-      height: 15px;
-    }
-
-    /* Dashed Add Card (Customize Mode) */
-    .add-item-card {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 260px;
-      padding: 28px;
-      border: 2px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      background: rgba(255, 253, 249, 0.5);
-      color: var(--evergreen);
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-align: center;
-    }
-
-    body.is-editing .add-item-card {
-      display: flex;
-    }
-
-    .add-item-card:hover {
-      border-color: var(--evergreen);
-      background: var(--evergreen-soft);
-      transform: translateY(-2px);
-    }
-
-    .add-item-plus {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--evergreen);
-      color: var(--bg-cream);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .add-item-card strong {
-      font-family: var(--font-serif);
-      font-size: 1.15rem;
-      font-weight: 500;
-    }
-
-    .add-item-card span {
-      font-size: 0.85rem;
-      color: var(--ink-secondary);
-    }
-
     /* Empty State */
     .empty-state {
       grid-column: 1 / -1;
@@ -879,7 +656,7 @@
       gap: 12px;
     }
 
-    .customize-toggle {
+    .footer-toggle {
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -895,21 +672,15 @@
       transition: all 0.16s ease;
     }
 
-    .customize-toggle:hover {
+    .footer-toggle:hover {
       color: var(--evergreen);
       background: var(--surface);
       border-color: var(--border-strong);
     }
 
-    .customize-toggle svg {
+    .footer-toggle svg {
       width: 14px;
       height: 14px;
-    }
-
-    body.is-editing .customize-toggle {
-      color: var(--evergreen);
-      background: var(--evergreen-soft);
-      border-color: rgba(22, 51, 41, 0.25);
     }
 
     /* Modal Dialog */
@@ -995,60 +766,6 @@
       gap: 15px;
       max-height: 72vh;
       overflow-y: auto;
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-field label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--evergreen);
-      letter-spacing: 0.02em;
-    }
-
-    .form-field label .req {
-      color: var(--gold-deep);
-    }
-
-    .form-field input,
-    .form-field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      background: #FFFFFF;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .form-field textarea {
-      min-height: 86px;
-      resize: vertical;
-    }
-
-    .form-field input:focus,
-    .form-field textarea:focus {
-      outline: none;
-      border-color: var(--evergreen);
-      box-shadow: 0 0 0 3px rgba(22, 51, 41, 0.12);
-    }
-
-    .field-hint {
-      font-size: 0.76rem;
-      color: var(--ink-muted);
     }
 
     .modal-footer {
@@ -1321,40 +1038,6 @@
       line-height: 1.5;
     }
 
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold-light);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .sync-test-result {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.83rem;
-      line-height: 1.45;
-      display: none;
-    }
-
-    .sync-test-result.is-visible {
-      display: block;
-    }
-
-    .sync-test-result.is-ok {
-      background: var(--evergreen-soft);
-      color: var(--evergreen);
-      border: 1px solid rgba(22, 51, 41, 0.2);
-    }
-
-    .sync-test-result.is-err {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid rgba(155, 47, 47, 0.25);
-    }
-
     .spoiler-toggle.is-active {
       color: var(--evergreen);
       background: var(--evergreen-soft);
@@ -1399,10 +1082,6 @@
         padding: 22px;
       }
 
-      .form-row-2 {
-        grid-template-columns: 1fr;
-      }
-
       .footer-inner {
         flex-direction: column;
         align-items: flex-start;
@@ -1419,15 +1098,11 @@
 
     @media print {
       .top-accent,
-      .editor-bar,
       .filter-panel,
       .section-controls,
       .claim-btn,
       .claimed-other-note,
-      .card-edit-controls,
-      .add-item-card,
       .footer-controls,
-      .banner-edit-btn,
       .toast-region {
         display: none !important;
       }
@@ -1446,42 +1121,6 @@
 </head>
 <body>
   <div class="top-accent" aria-hidden="true"></div>
-
-  <!-- Customize / Export Studio Bar (Hidden in Guest View) -->
-  <aside class="editor-bar" id="editor-bar" aria-label="Wishlist customization tools">
-    <div class="container editor-bar-inner">
-      <div class="editor-status">
-        <span class="editor-dot" aria-hidden="true"></span>
-        <span>Customize Mode</span>
-        <span class="unsaved-pill" id="unsaved-pill">Unsaved Changes</span>
-      </div>
-      <div class="editor-actions">
-        <button type="button" class="btn btn-outline-light btn-sm" id="btn-add-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add Item
-        </button>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btn-claim-settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-          <span>Claim Sync</span>
-          <span class="sync-dot" id="claim-sync-dot" hidden aria-hidden="true"></span>
-        </button>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btn-copy-text">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          Copy Plain-Text List
-        </button>
-        <button type="button" class="btn btn-gold btn-sm" id="btn-download-html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download Updated index.html
-        </button>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btn-discard-draft" hidden>
-          Reset
-        </button>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btn-exit-edit">
-          Done
-        </button>
-      </div>
-    </div>
-  </aside>
 
   <!-- Masthead -->
   <header class="masthead">
@@ -1531,9 +1170,6 @@
           <span>View Full Amazon Wishlist</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
         </a>
-        <button type="button" class="btn btn-outline-light banner-edit-btn" id="btn-edit-banner">
-          Edit Banner Link
-        </button>
       </div>
     </section>
 
@@ -1563,110 +1199,13 @@
     <div class="container footer-inner">
       <p class="footer-note">Thank you for thinking of me — wishing you a warm &amp; joyful holiday season.</p>
       <div class="footer-controls">
-        <button type="button" class="customize-toggle spoiler-toggle" id="btn-toggle-spoiler" aria-pressed="false" hidden>
+        <button type="button" class="footer-toggle spoiler-toggle" id="btn-toggle-spoiler" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           <span id="spoiler-toggle-label">Spoiler-Free Mode</span>
-        </button>
-        <button type="button" class="customize-toggle" id="btn-toggle-customize" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          <span id="customize-toggle-label">Customize / Export HTML</span>
         </button>
       </div>
     </div>
   </footer>
-
-  <!-- Add / Edit Wishlist Item Modal -->
-  <div class="modal-backdrop" id="item-modal" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="item-modal-title">Add Wishlist Item</h2>
-        <button type="button" class="modal-close" data-close-modal="item-modal" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <form id="item-form">
-        <div class="modal-body">
-          <input type="hidden" id="field-id">
-
-          <div class="form-field">
-            <label for="field-title">Item Name <span class="req">*</span></label>
-            <input type="text" id="field-title" required placeholder="e.g., Leatherology Slim ID Card Case">
-          </div>
-
-          <div class="form-row-2">
-            <div class="form-field">
-              <label for="field-category">Category <span class="req">*</span></label>
-              <input type="text" id="field-category" list="category-suggestions" required placeholder="e.g., Everyday Carry">
-              <datalist id="category-suggestions"></datalist>
-            </div>
-            <div class="form-field">
-              <label for="field-store">Store</label>
-              <input type="text" id="field-store" list="store-suggestions" placeholder="Auto-detected from URL">
-              <datalist id="store-suggestions"></datalist>
-            </div>
-          </div>
-
-          <div class="form-row-2">
-            <div class="form-field">
-              <label for="field-variant">Preferred Variant / Color</label>
-              <input type="text" id="field-variant" placeholder="e.g., Black Oil, Size M">
-            </div>
-            <div class="form-field">
-              <label for="field-price">Approximate Price</label>
-              <input type="text" id="field-price" placeholder="e.g., ~$60–$65">
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label for="field-url">Product Link (URL) <span class="req">*</span></label>
-            <input type="text" inputmode="url" id="field-url" required placeholder="https://...">
-            <span class="field-hint">Direct link to the exact product or preferred variant.</span>
-          </div>
-
-          <div class="form-field">
-            <label for="field-notes">Gift-Giver Notes</label>
-            <textarea id="field-notes" placeholder="Color preferences, sizing details, or model numbers to look for..."></textarea>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="item-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="btn-save-item">Save Item</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Edit Amazon Banner Modal -->
-  <div class="modal-backdrop" id="banner-modal" role="dialog" aria-modal="true" aria-labelledby="banner-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="banner-modal-title">Edit Amazon Wishlist Banner</h2>
-        <button type="button" class="modal-close" data-close-modal="banner-modal" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <form id="banner-form">
-        <div class="modal-body">
-          <div class="form-field">
-            <label for="banner-field-title">Banner Heading <span class="req">*</span></label>
-            <input type="text" id="banner-field-title" required>
-          </div>
-          <div class="form-field">
-            <label for="banner-field-desc">Banner Description</label>
-            <textarea id="banner-field-desc"></textarea>
-          </div>
-          <div class="form-field">
-            <label for="banner-field-url">Amazon Wishlist URL <span class="req">*</span></label>
-            <input type="text" inputmode="url" id="banner-field-url" required>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="banner-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Banner</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- Confirm Gift Claim Modal -->
   <div class="modal-backdrop" id="claim-modal" role="dialog" aria-modal="true" aria-labelledby="claim-modal-title">
@@ -1720,40 +1259,10 @@
     </div>
   </div>
 
-  <!-- Claim Sync Settings Modal (Customize Mode) -->
-  <div class="modal-backdrop" id="claim-settings-modal" role="dialog" aria-modal="true" aria-labelledby="claim-settings-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="claim-settings-modal-title">Gift Claim Sync (Google Sheets)</h2>
-        <button type="button" class="modal-close" data-close-modal="claim-settings-modal" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <form id="claim-settings-form">
-        <div class="modal-body">
-          <p class="modal-copy">
-            Paste your Google Apps Script Web App URL (ending in <code>/exec</code>) to enable live gift claiming across all visitors. Leave blank to keep the page purely read-only.
-          </p>
-          <div class="form-field">
-            <label for="claim-field-url">Google Apps Script Web App URL</label>
-            <input type="text" inputmode="url" id="claim-field-url" placeholder="https://script.google.com/macros/s/.../exec">
-            <span class="field-hint">See <code>claim-backend/SETUP.md</code> for the 2-minute setup guide. Testing the connection never shows which gifts are claimed.</span>
-          </div>
-          <div class="sync-test-result" id="claim-test-result" role="status"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="btn-test-claim-url">Test Connection</button>
-          <button type="button" class="btn btn-secondary" data-close-modal="claim-settings-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Claim Sync</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast Notification Region -->
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Embedded Canonical Wishlist Data (Updated Automatically When Exporting index.html) -->
+  <!-- Canonical Wishlist Data -->
   <script id="wishlist-data" type="application/json">
 {
   "title": "Ryan's Christmas Wishlist 2026",
@@ -1794,15 +1303,10 @@
     (() => {
       'use strict';
 
-      // Capture a clean snapshot of the static HTML template before runtime rendering
-      // so exported index.html files are always spotless, self-contained, and round-trip safe.
-      const PRISTINE_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-
-      const STORAGE_KEY = 'ryans_christmas_wishlist_2026_draft_v1';
       const MY_CLAIMS_KEY = 'ryans_christmas_wishlist_2026_my_claims_v1';
       const SPOILER_FREE_KEY = 'ryans_christmas_wishlist_2026_spoiler_free_v1';
 
-      // Safe JSON helpers
+      // Read canonical wishlist data from embedded JSON
       function readEmbeddedData() {
         const el = document.getElementById('wishlist-data');
         if (!el) return { title: "Ryan's Christmas Wishlist 2026", items: [] };
@@ -1812,17 +1316,6 @@
           console.error('Failed to parse embedded wishlist JSON:', err);
           return { title: "Ryan's Christmas Wishlist 2026", items: [] };
         }
-      }
-
-      function serializeSafeJson(obj) {
-        return JSON.stringify(obj, null, 2)
-          .replace(/</g, '\\u003c')
-          .replace(/>/g, '\\u003e')
-          .replace(/&/g, '\\u0026');
-      }
-
-      function cloneData(obj) {
-        return JSON.parse(JSON.stringify(obj));
       }
 
       function inferStoreFromUrl(rawUrl) {
@@ -1868,15 +1361,6 @@
         return '';
       }
 
-      function makeId(title) {
-        const slug = (title || 'item')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '')
-          .slice(0, 36);
-        return (slug || 'item') + '-' + Math.random().toString(36).slice(2, 6);
-      }
-
       function generateClaimToken() {
         try {
           if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -1889,11 +1373,7 @@
       }
 
       // Application State
-      const embeddedData = readEmbeddedData();
-      const embeddedFingerprint = JSON.stringify(embeddedData);
-      let savedBaselineFingerprint = embeddedFingerprint;
-      let state = cloneData(embeddedData);
-      let isEditing = false;
+      const state = readEmbeddedData();
       let activeCategory = 'ALL';
       let activeStore = 'ALL';
 
@@ -1941,7 +1421,7 @@
         }
         if (isSpoilerFree) {
           showClaimed = false;
-        } else if (isClaimFeatureEnabled() && !isEditing && claimSyncState === 'idle') {
+        } else if (isClaimFeatureEnabled() && claimSyncState === 'idle') {
           fetchClaims();
         }
         render();
@@ -1962,49 +1442,8 @@
         return Boolean(getClaimApiUrl());
       }
 
-      function isSpoilerProtected() {
-        return isEditing || isSpoilerFree;
-      }
-
-      // Restore unsaved local draft ONLY if it matches the currently deployed embedded data
-      // (so deploying an updated index.html automatically takes precedence over old drafts).
-      try {
-        const rawDraft = localStorage.getItem(STORAGE_KEY);
-        if (rawDraft) {
-          const parsedDraft = JSON.parse(rawDraft);
-          if (parsedDraft && parsedDraft.baseFingerprint === embeddedFingerprint && parsedDraft.data) {
-            state = parsedDraft.data;
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
-          }
-        }
-      } catch {
-        // Ignore storage access errors in private browsing modes
-      }
-
-      function hasUnsavedChanges() {
-        return JSON.stringify(state) !== savedBaselineFingerprint;
-      }
-
-      function persistDraft() {
-        try {
-          if (hasUnsavedChanges()) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-              baseFingerprint: embeddedFingerprint,
-              data: state
-            }));
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
-          }
-        } catch {
-          // Ignore storage quota / privacy restrictions
-        }
-        updateDirtyIndicators();
-      }
-
       // DOM References
       const dom = {
-        body: document.body,
         eyebrow: document.getElementById('masthead-eyebrow'),
         pageHeading: document.getElementById('page-heading'),
         pageSubtitle: document.getElementById('page-subtitle'),
@@ -2017,37 +1456,8 @@
         filterGroups: document.getElementById('filter-groups'),
         btnResetFilters: document.getElementById('btn-reset-filters'),
         grid: document.getElementById('wishlist-grid'),
-        unsavedPill: document.getElementById('unsaved-pill'),
-        btnDiscardDraft: document.getElementById('btn-discard-draft'),
         btnToggleSpoiler: document.getElementById('btn-toggle-spoiler'),
         spoilerToggleLabel: document.getElementById('spoiler-toggle-label'),
-        btnToggleCustomize: document.getElementById('btn-toggle-customize'),
-        customizeToggleLabel: document.getElementById('customize-toggle-label'),
-        btnExitEdit: document.getElementById('btn-exit-edit'),
-        btnAddItem: document.getElementById('btn-add-item'),
-        btnClaimSettings: document.getElementById('btn-claim-settings'),
-        claimSyncDot: document.getElementById('claim-sync-dot'),
-        btnCopyText: document.getElementById('btn-copy-text'),
-        btnDownloadHtml: document.getElementById('btn-download-html'),
-        btnEditBanner: document.getElementById('btn-edit-banner'),
-        itemModal: document.getElementById('item-modal'),
-        itemModalTitle: document.getElementById('item-modal-title'),
-        itemForm: document.getElementById('item-form'),
-        fieldId: document.getElementById('field-id'),
-        fieldTitle: document.getElementById('field-title'),
-        fieldCategory: document.getElementById('field-category'),
-        fieldStore: document.getElementById('field-store'),
-        fieldVariant: document.getElementById('field-variant'),
-        fieldPrice: document.getElementById('field-price'),
-        fieldUrl: document.getElementById('field-url'),
-        fieldNotes: document.getElementById('field-notes'),
-        categorySuggestions: document.getElementById('category-suggestions'),
-        storeSuggestions: document.getElementById('store-suggestions'),
-        bannerModal: document.getElementById('banner-modal'),
-        bannerForm: document.getElementById('banner-form'),
-        bannerFieldTitle: document.getElementById('banner-field-title'),
-        bannerFieldDesc: document.getElementById('banner-field-desc'),
-        bannerFieldUrl: document.getElementById('banner-field-url'),
         claimModal: document.getElementById('claim-modal'),
         claimModalItemTitle: document.getElementById('claim-modal-item-title'),
         claimModalItemVariant: document.getElementById('claim-modal-item-variant'),
@@ -2055,11 +1465,6 @@
         unclaimModal: document.getElementById('unclaim-modal'),
         unclaimModalItemTitle: document.getElementById('unclaim-modal-item-title'),
         btnConfirmUnclaim: document.getElementById('btn-confirm-unclaim'),
-        claimSettingsModal: document.getElementById('claim-settings-modal'),
-        claimSettingsForm: document.getElementById('claim-settings-form'),
-        claimFieldUrl: document.getElementById('claim-field-url'),
-        btnTestClaimUrl: document.getElementById('btn-test-claim-url'),
-        claimTestResult: document.getElementById('claim-test-result'),
         toastRegion: document.getElementById('toast-region')
       };
 
@@ -2102,16 +1507,10 @@
         }, 3200);
       }
 
-      function updateDirtyIndicators() {
-        const dirty = hasUnsavedChanges();
-        dom.unsavedPill.classList.toggle('is-visible', dirty);
-        dom.btnDiscardDraft.hidden = !dirty;
-      }
-
       // Live Gift Claim Sync (Google Apps Script Web App)
       async function fetchClaims() {
         const apiUrl = getClaimApiUrl();
-        if (!apiUrl || isSpoilerProtected()) {
+        if (!apiUrl || isSpoilerFree) {
           claimSyncState = 'idle';
           return;
         }
@@ -2250,54 +1649,6 @@
         }
       }
 
-      async function testClaimEndpoint() {
-        const candidateUrl = normalizeUrl(dom.claimFieldUrl.value);
-        dom.claimTestResult.className = 'sync-test-result is-visible';
-        if (!candidateUrl) {
-          dom.claimTestResult.classList.add('is-err');
-          dom.claimTestResult.textContent = 'Please paste a valid https:// Google Apps Script Web App URL first.';
-          return;
-        }
-        dom.btnTestClaimUrl.disabled = true;
-        dom.claimTestResult.textContent = 'Testing connection...';
-        try {
-          const sep = candidateUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${candidateUrl}${sep}t=${Date.now()}`, {
-            method: 'GET',
-            redirect: 'follow'
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (data && data.ok === true && Array.isArray(data.claimedIds)) {
-            dom.claimTestResult.classList.add('is-ok');
-            dom.claimTestResult.textContent = 'Connected! Your Google Sheet claim sync is working (claimed items are kept hidden here so nothing is spoiled).';
-          } else {
-            throw new Error('Endpoint did not return { ok: true, claimedIds: [...] }');
-          }
-        } catch (err) {
-          dom.claimTestResult.classList.add('is-err');
-          dom.claimTestResult.textContent = 'Could not reach that URL. Make sure you deployed the Apps Script as a Web App with access set to "Anyone" and copied the /exec link.';
-        } finally {
-          dom.btnTestClaimUrl.disabled = false;
-        }
-      }
-
-      function setEditMode(enabled) {
-        isEditing = Boolean(enabled);
-        dom.body.classList.toggle('is-editing', isEditing);
-        dom.btnToggleCustomize.setAttribute('aria-pressed', String(isEditing));
-        dom.customizeToggleLabel.textContent = isEditing
-          ? 'Exit Customize Mode'
-          : 'Customize / Export HTML';
-        if (isEditing) {
-          showClaimed = false;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (isClaimFeatureEnabled() && !isSpoilerFree && claimSyncState === 'idle') {
-          fetchClaims();
-        }
-        render();
-      }
-
       function getUniqueValues(field) {
         const seen = new Set();
         const result = [];
@@ -2354,7 +1705,7 @@
           activeStore = 'ALL';
         }
 
-        const showFilters = isEditing || categories.length > 1 || stores.length > 1;
+        const showFilters = categories.length > 1 || stores.length > 1;
         dom.filterPanel.hidden = !showFilters || state.items.length === 0;
         dom.filterGroups.replaceChildren();
 
@@ -2423,28 +1774,8 @@
         return btn;
       }
 
-      function renderSuggestions() {
-        dom.categorySuggestions.replaceChildren();
-        getUniqueValues('category').forEach((cat) => {
-          const opt = document.createElement('option');
-          opt.value = cat;
-          dom.categorySuggestions.appendChild(opt);
-        });
-
-        dom.storeSuggestions.replaceChildren();
-        const stores = Array.from(new Set(
-          state.items.map((item) => (item.store || inferStoreFromUrl(item.url)).trim()).filter(Boolean)
-        ));
-        stores.forEach((store) => {
-          const opt = document.createElement('option');
-          opt.value = store;
-          dom.storeSuggestions.appendChild(opt);
-        });
-      }
-
       function renderClaimControls() {
         const enabled = isClaimFeatureEnabled();
-        dom.claimSyncDot.hidden = !enabled;
         dom.btnToggleSpoiler.hidden = !enabled;
         dom.btnToggleSpoiler.classList.toggle('is-active', isSpoilerFree);
         dom.btnToggleSpoiler.setAttribute('aria-pressed', String(isSpoilerFree));
@@ -2455,20 +1786,18 @@
         dom.claimControls.replaceChildren();
         if (!enabled) return;
 
-        if (isSpoilerProtected()) {
-          if (!isEditing) {
-            const pill = document.createElement('span');
-            pill.className = 'spoiler-pill';
-            pill.appendChild(createSvg([
-              { tag: 'path', d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94' },
-              { tag: 'path', d: 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19' },
-              { tag: 'line', x1: '1', y1: '1', x2: '23', y2: '23' }
-            ]));
-            const label = document.createElement('span');
-            label.textContent = 'Spoiler-Free Mode On';
-            pill.appendChild(label);
-            dom.claimControls.appendChild(pill);
-          }
+        if (isSpoilerFree) {
+          const pill = document.createElement('span');
+          pill.className = 'spoiler-pill';
+          pill.appendChild(createSvg([
+            { tag: 'path', d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94' },
+            { tag: 'path', d: 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19' },
+            { tag: 'line', x1: '1', y1: '1', x2: '23', y2: '23' }
+          ]));
+          const label = document.createElement('span');
+          label.textContent = 'Spoiler-Free Mode On';
+          pill.appendChild(label);
+          dom.claimControls.appendChild(pill);
           return;
         }
 
@@ -2535,7 +1864,7 @@
       function renderCards() {
         const filtered = getFilteredItems();
         const total = state.items.length;
-        const claimsActive = isClaimFeatureEnabled() && !isSpoilerProtected();
+        const claimsActive = isClaimFeatureEnabled() && !isSpoilerFree;
 
         const availableTotal = claimsActive
           ? state.items.filter((item) => !claimedIds.has(item.id)).length
@@ -2573,18 +1902,8 @@
 
           if (total === 0) {
             h3.textContent = 'No highlighted items yet';
-            p.textContent = isEditing
-              ? 'Click "Add Item" to add your first wishlist pick.'
-              : 'Check out the full Amazon Wishlist link above for gift ideas.';
+            p.textContent = 'Check out the full Amazon Wishlist link above for gift ideas.';
             empty.append(h3, p);
-            if (isEditing) {
-              const addBtn = document.createElement('button');
-              addBtn.type = 'button';
-              addBtn.className = 'btn btn-primary';
-              addBtn.textContent = '+ Add First Item';
-              addBtn.addEventListener('click', () => openItemModal(null));
-              empty.appendChild(addBtn);
-            }
           } else if (claimsActive && availableTotal === 0 && !showClaimed) {
             h3.textContent = 'All highlighted picks have been claimed!';
             p.textContent = 'Check out the full Amazon Wishlist above for more gift ideas — or reveal claimed items if you need to undo one.';
@@ -2636,7 +1955,6 @@
         }
 
         displayed.forEach((item) => {
-          const realIndex = state.items.findIndex((x) => x.id === item.id);
           const storeName = (item.store || inferStoreFromUrl(item.url)).trim();
           const safeUrl = normalizeUrl(item.url);
           const isClaimed = claimsActive && claimedIds.has(item.id);
@@ -2786,107 +2104,16 @@
           }
 
           footer.appendChild(actionsWrap);
-
-          // Edit / Reorder / Remove bar (shown only when body.is-editing)
-          const editControls = document.createElement('div');
-          editControls.className = 'card-edit-controls';
-
-          const reorderGroup = document.createElement('div');
-          reorderGroup.className = 'card-reorder-group';
-
-          const btnMovePrev = document.createElement('button');
-          btnMovePrev.type = 'button';
-          btnMovePrev.className = 'icon-btn';
-          btnMovePrev.title = 'Move earlier';
-          btnMovePrev.setAttribute('aria-label', `Move ${item.title} earlier`);
-          btnMovePrev.disabled = realIndex <= 0;
-          btnMovePrev.appendChild(createSvg([
-            { tag: 'polyline', points: '15 18 9 12 15 6' }
-          ]));
-          btnMovePrev.addEventListener('click', () => moveItem(realIndex, -1));
-
-          const btnMoveNext = document.createElement('button');
-          btnMoveNext.type = 'button';
-          btnMoveNext.className = 'icon-btn';
-          btnMoveNext.title = 'Move later';
-          btnMoveNext.setAttribute('aria-label', `Move ${item.title} later`);
-          btnMoveNext.disabled = realIndex >= state.items.length - 1;
-          btnMoveNext.appendChild(createSvg([
-            { tag: 'polyline', points: '9 18 15 12 9 6' }
-          ]));
-          btnMoveNext.addEventListener('click', () => moveItem(realIndex, 1));
-
-          reorderGroup.append(btnMovePrev, btnMoveNext);
-
-          const crudGroup = document.createElement('div');
-          crudGroup.className = 'card-crud-group';
-
-          const btnEdit = document.createElement('button');
-          btnEdit.type = 'button';
-          btnEdit.className = 'btn btn-secondary btn-sm';
-          btnEdit.textContent = 'Edit';
-          btnEdit.addEventListener('click', () => openItemModal(item));
-
-          const btnDelete = document.createElement('button');
-          btnDelete.type = 'button';
-          btnDelete.className = 'btn btn-danger-ghost btn-sm';
-          btnDelete.textContent = 'Remove';
-          btnDelete.addEventListener('click', () => removeItem(item.id, item.title));
-
-          crudGroup.append(btnEdit, btnDelete);
-          editControls.append(reorderGroup, crudGroup);
-          footer.appendChild(editControls);
-
           card.appendChild(footer);
           dom.grid.appendChild(card);
         });
-
-        // Add Item dashed tile in Customize Mode
-        if (isEditing) {
-          const addTile = document.createElement('button');
-          addTile.type = 'button';
-          addTile.className = 'add-item-card';
-          const plusBadge = document.createElement('span');
-          plusBadge.className = 'add-item-plus';
-          plusBadge.appendChild(createSvg([
-            { tag: 'line', x1: '12', y1: '5', x2: '12', y2: '19' },
-            { tag: 'line', x1: '5', y1: '12', x2: '19', y2: '12' }
-          ], { strokeWidth: '2.4' }));
-          const strong = document.createElement('strong');
-          strong.textContent = 'Add Another Wishlist Item';
-          const sub = document.createElement('span');
-          sub.textContent = 'Include variant, price, link & gift-giver notes';
-          addTile.append(plusBadge, strong, sub);
-          addTile.addEventListener('click', () => openItemModal(null));
-          dom.grid.appendChild(addTile);
-        }
       }
 
       function render() {
         renderHeaderAndBanner();
         renderClaimControls();
         renderFilters();
-        renderSuggestions();
         renderCards();
-        updateDirtyIndicators();
-      }
-
-      // CRUD Operations
-      function moveItem(index, delta) {
-        const target = index + delta;
-        if (target < 0 || target >= state.items.length) return;
-        const [moved] = state.items.splice(index, 1);
-        state.items.splice(target, 0, moved);
-        persistDraft();
-        render();
-      }
-
-      function removeItem(id, title) {
-        if (!window.confirm(`Remove "${title}" from the wishlist?`)) return;
-        state.items = state.items.filter((item) => item.id !== id);
-        persistDraft();
-        render();
-        showToast('Item removed. Download updated index.html to publish.');
       }
 
       // Modal Helpers
@@ -2901,32 +2128,6 @@
         if (!document.querySelector('.modal-backdrop.is-open')) {
           document.body.style.overflow = '';
         }
-      }
-
-      function openItemModal(item) {
-        dom.itemForm.reset();
-        if (item) {
-          dom.itemModalTitle.textContent = 'Edit Wishlist Item';
-          dom.fieldId.value = item.id;
-          dom.fieldTitle.value = item.title || '';
-          dom.fieldCategory.value = item.category || '';
-          dom.fieldStore.value = item.store || '';
-          dom.fieldVariant.value = item.variant || '';
-          dom.fieldPrice.value = item.price || '';
-          dom.fieldUrl.value = item.url || '';
-          dom.fieldNotes.value = item.notes || '';
-        } else {
-          dom.itemModalTitle.textContent = 'Add Wishlist Item';
-          dom.fieldId.value = '';
-        }
-        openModal(dom.itemModal, dom.fieldTitle);
-      }
-
-      function openBannerModal() {
-        dom.bannerFieldTitle.value = state.amazonBanner?.title || '';
-        dom.bannerFieldDesc.value = state.amazonBanner?.description || '';
-        dom.bannerFieldUrl.value = state.amazonBanner?.url || '';
-        openModal(dom.bannerModal, dom.bannerFieldTitle);
       }
 
       function openClaimModal(item) {
@@ -2948,256 +2149,15 @@
         openModal(dom.unclaimModal, dom.btnConfirmUnclaim);
       }
 
-      function openClaimSettingsModal() {
-        dom.claimFieldUrl.value = state.claimApiUrl || '';
-        dom.claimTestResult.className = 'sync-test-result';
-        dom.claimTestResult.textContent = '';
-        openModal(dom.claimSettingsModal, dom.claimFieldUrl);
-      }
-
-      // Export Updated Standalone index.html
-      function buildExportHtml() {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(PRISTINE_HTML_SNAPSHOT, 'text/html');
-
-        // Ensure guest view & clean transient state
-        doc.body.classList.remove('is-editing');
-        doc.body.removeAttribute('style');
-        doc.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('is-open'));
-        const toastRegion = doc.getElementById('toast-region');
-        if (toastRegion) toastRegion.replaceChildren();
-        const grid = doc.getElementById('wishlist-grid');
-        if (grid) grid.replaceChildren();
-        const filterGroups = doc.getElementById('filter-groups');
-        if (filterGroups) filterGroups.replaceChildren();
-        const claimControls = doc.getElementById('claim-controls');
-        if (claimControls) claimControls.replaceChildren();
-        const claimTestResult = doc.getElementById('claim-test-result');
-        if (claimTestResult) {
-          claimTestResult.className = 'sync-test-result';
-          claimTestResult.textContent = '';
-        }
-
-        // Sync static header & banner fallback text in the serialized HTML
-        const pageTitle = state.title || "Ryan's Christmas Wishlist 2026";
-        doc.title = pageTitle;
-        const ogTitle = doc.querySelector('meta[property="og:title"]');
-        if (ogTitle) ogTitle.setAttribute('content', pageTitle);
-        const twTitle = doc.querySelector('meta[name="twitter:title"]');
-        if (twTitle) twTitle.setAttribute('content', pageTitle);
-
-        const headingEl = doc.getElementById('page-heading');
-        if (headingEl) headingEl.textContent = pageTitle;
-
-        if (state.amazonBanner) {
-          const bTitle = doc.getElementById('amazon-banner-title');
-          const bDesc = doc.getElementById('amazon-banner-desc');
-          const bLink = doc.getElementById('amazon-wishlist-link');
-          if (bTitle && state.amazonBanner.title) bTitle.textContent = state.amazonBanner.title;
-          if (bDesc && state.amazonBanner.description) bDesc.textContent = state.amazonBanner.description;
-          const safeAmazonUrl = normalizeUrl(state.amazonBanner.url);
-          if (bLink && safeAmazonUrl) bLink.setAttribute('href', safeAmazonUrl);
-        }
-
-        // Write updated canonical JSON into #wishlist-data
-        const dataScript = doc.getElementById('wishlist-data');
-        if (dataScript) {
-          dataScript.textContent = '\n' + serializeSafeJson(state) + '\n  ';
-        }
-
-        return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML + '\n';
-      }
-
-      function downloadUpdatedHtml() {
-        const html = buildExportHtml();
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        savedBaselineFingerprint = JSON.stringify(state);
-        updateDirtyIndicators();
-        showToast('Downloaded updated index.html — ready to commit to GitHub Pages!');
-      }
-
-      // Copy Plain-Text List (great for texting / iMessage / WhatsApp)
-      function buildPlainTextList() {
-        const lines = [];
-        lines.push(state.title || "Ryan's Christmas Wishlist 2026");
-        lines.push('================================');
-        if (state.amazonBanner?.url) {
-          lines.push(`Full Amazon Wishlist: ${state.amazonBanner.url}`);
-          lines.push('');
-        }
-        if (state.items.length > 0) {
-          lines.push('Highlighted Picks:');
-          lines.push('');
-          state.items.forEach((item, idx) => {
-            const store = (item.store || inferStoreFromUrl(item.url)).trim();
-            const pricePart = item.price ? ` (${item.price})` : '';
-            lines.push(`${idx + 1}. ${item.title}${pricePart}`);
-            const meta = [item.category, store].filter(Boolean).join(' · ');
-            if (meta) lines.push(`   Category/Store: ${meta}`);
-            if (item.variant) lines.push(`   Preferred: ${item.variant}`);
-            if (item.notes) lines.push(`   Notes: ${item.notes}`);
-            if (item.url) lines.push(`   Link: ${item.url}`);
-            lines.push('');
-          });
-        }
-        return lines.join('\n').trim();
-      }
-
-      async function copyPlainTextList() {
-        const text = buildPlainTextList();
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-          }
-          showToast('Plain-text wishlist copied to clipboard!');
-        } catch {
-          window.prompt('Copy your plain-text wishlist:', text);
-        }
-      }
-
       // Event Listeners
       dom.btnToggleSpoiler.addEventListener('click', () => setSpoilerFreeMode(!isSpoilerFree, true));
-      dom.btnToggleCustomize.addEventListener('click', () => setEditMode(!isEditing));
-      dom.btnExitEdit.addEventListener('click', () => setEditMode(false));
-      dom.btnAddItem.addEventListener('click', () => openItemModal(null));
-      dom.btnClaimSettings.addEventListener('click', openClaimSettingsModal);
-      dom.btnEditBanner.addEventListener('click', openBannerModal);
-      dom.btnDownloadHtml.addEventListener('click', downloadUpdatedHtml);
-      dom.btnCopyText.addEventListener('click', copyPlainTextList);
       dom.btnConfirmClaim.addEventListener('click', confirmClaimPendingItem);
       dom.btnConfirmUnclaim.addEventListener('click', confirmUnclaimPendingItem);
-      dom.btnTestClaimUrl.addEventListener('click', testClaimEndpoint);
 
       dom.btnResetFilters.addEventListener('click', () => {
         activeCategory = 'ALL';
         activeStore = 'ALL';
         render();
-      });
-
-      dom.btnDiscardDraft.addEventListener('click', () => {
-        if (!window.confirm('Reset all unsaved edits back to the saved page data?')) return;
-        state = cloneData(embeddedData);
-        savedBaselineFingerprint = embeddedFingerprint;
-        try { localStorage.removeItem(STORAGE_KEY); } catch {}
-        activeCategory = 'ALL';
-        activeStore = 'ALL';
-        render();
-        showToast('Reverted to saved wishlist data.');
-      });
-
-      // Auto-fill store name when pasting a URL if store field is empty
-      dom.fieldUrl.addEventListener('blur', () => {
-        if (!dom.fieldStore.value.trim() && dom.fieldUrl.value.trim()) {
-          const normalized = normalizeUrl(dom.fieldUrl.value);
-          if (normalized) {
-            dom.fieldUrl.value = normalized;
-            dom.fieldStore.value = inferStoreFromUrl(normalized);
-          }
-        }
-      });
-
-      dom.itemForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = dom.fieldTitle.value.trim();
-        const category = dom.fieldCategory.value.trim() || 'General';
-        const url = normalizeUrl(dom.fieldUrl.value);
-
-        if (!title) {
-          dom.fieldTitle.focus();
-          return;
-        }
-        if (!url) {
-          showToast('Please enter a valid http:// or https:// product URL.');
-          dom.fieldUrl.focus();
-          return;
-        }
-
-        const store = dom.fieldStore.value.trim() || inferStoreFromUrl(url);
-        const variant = dom.fieldVariant.value.trim();
-        const price = dom.fieldPrice.value.trim();
-        const notes = dom.fieldNotes.value.trim();
-        const existingId = dom.fieldId.value;
-
-        if (existingId) {
-          const idx = state.items.findIndex((x) => x.id === existingId);
-          if (idx !== -1) {
-            state.items[idx] = { id: existingId, title, category, store, variant, price, url, notes };
-          }
-          showToast('Item updated. Download updated index.html to publish.');
-        } else {
-          state.items.push({ id: makeId(title), title, category, store, variant, price, url, notes });
-          showToast('Item added! Download updated index.html to publish.');
-        }
-
-        persistDraft();
-        closeModal(dom.itemModal);
-        render();
-      });
-
-      dom.bannerForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = dom.bannerFieldTitle.value.trim();
-        const description = dom.bannerFieldDesc.value.trim();
-        const url = normalizeUrl(dom.bannerFieldUrl.value);
-        if (!url) {
-          showToast('Please enter a valid http:// or https:// URL.');
-          dom.bannerFieldUrl.focus();
-          return;
-        }
-        state.amazonBanner = { title: title || 'Browse the Complete Amazon Wishlist', description, url };
-        persistDraft();
-        closeModal(dom.bannerModal);
-        render();
-        showToast('Amazon banner updated.');
-      });
-
-      dom.claimSettingsForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const raw = dom.claimFieldUrl.value.trim();
-        if (!raw) {
-          state.claimApiUrl = '';
-          claimedIds = new Set();
-          claimSyncState = 'idle';
-          showClaimed = false;
-          persistDraft();
-          closeModal(dom.claimSettingsModal);
-          render();
-          showToast('Claim sync disabled. Download updated index.html to publish.');
-          return;
-        }
-        const normalized = normalizeUrl(raw);
-        if (!normalized) {
-          showToast('Please enter a valid https:// Google Apps Script Web App URL.');
-          dom.claimFieldUrl.focus();
-          return;
-        }
-        state.claimApiUrl = normalized;
-        claimedIds = new Set();
-        claimSyncState = 'idle';
-        // Automatically turn on Spoiler-Free Mode in the owner's browser so claims stay a surprise
-        setSpoilerFreeMode(true, false);
-        persistDraft();
-        closeModal(dom.claimSettingsModal);
-        render();
-        showToast('Claim sync saved! Spoiler-Free Mode enabled in this browser. Download index.html to publish.');
       });
 
       // Close modal controls (button, backdrop click, Escape key)
@@ -3208,7 +2168,7 @@
         });
       });
 
-      [dom.itemModal, dom.bannerModal, dom.claimModal, dom.unclaimModal, dom.claimSettingsModal].forEach((modal) => {
+      [dom.claimModal, dom.unclaimModal].forEach((modal) => {
         modal.addEventListener('click', (e) => {
           if (e.target === modal) closeModal(modal);
         });
@@ -3220,9 +2180,9 @@
         }
       });
 
-      // Initial render (clean Guest / Gift-Giver View) + Live Claim Sync
+      // Initial render + Live Claim Sync
       render();
-      if (isClaimFeatureEnabled() && !isSpoilerProtected()) {
+      if (isClaimFeatureEnabled() && !isSpoilerFree) {
         fetchClaims();
       }
     })();
