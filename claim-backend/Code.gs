@@ -1,13 +1,16 @@
 /**
- * Ryan's Christmas Wishlist 2026 — Gift Claim Sync Backend (Google Apps Script)
+ * Ryan & Jill's Christmas Wishlist 2026 — Gift Claim Sync Backend (Google Apps Script)
  *
- * Stores claimed item IDs in a "Claims" tab of the bound Google Sheet.
- * - GET  returns { ok: true, claimedIds: [...] } (never exposes tokens or buyer info)
- * - POST { action: "claim", itemId, itemTitle, claimToken } marks an item as claimed
- * - POST { action: "unclaim", itemId, claimToken } undoes a claim if the browser token matches
+ * Stores claimed items in a "Claims" tab of the bound Google Sheet.
+ * Supports both single-quantity items (default) and multi-quantity items (e.g., up to 3 pairs).
  *
- * Tip: Deploy as a Web App (Execute as: Me, Who has access: Anyone).
- * See claim-backend/SETUP.md for step-by-step instructions.
+ * - GET  returns { ok: true, claimedIds: [...], claimCounts: { [itemId]: count } }
+ * - POST { action: "claim", itemId, itemTitle, claimToken, maxQuantity } adds a claim row
+ * - POST { action: "unclaim", itemId, claimToken } deletes the matching browser's claim row
+ *
+ * Updating an existing deployment without changing your URL:
+ *   Extensions -> Apps Script -> Save -> Deploy -> Manage deployments -> Edit (pencil)
+ *   -> Version: "New version" -> Deploy.
  */
 
 const SHEET_NAME = 'Claims';
@@ -39,35 +42,44 @@ function hashToken_(token) {
     .join('');
 }
 
-function getClaimedIds_(sheet) {
+function getClaimSummary_(sheet) {
   const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return [];
-  const values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  const seen = {};
+  const counts = {};
   const ids = [];
+  if (lastRow < 2) {
+    return { claimedIds: ids, claimCounts: counts };
+  }
+  const values = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
   for (var i = 0; i < values.length; i++) {
     const id = String(values[i][0] || '').trim();
-    if (id && !seen[id]) {
-      seen[id] = true;
+    if (!id) continue;
+    if (!counts[id]) {
+      counts[id] = 1;
       ids.push(id);
+    } else {
+      counts[id] += 1;
     }
   }
-  return ids;
+  return { claimedIds: ids, claimCounts: counts };
 }
 
-function findRowByItemId_(sheet, itemId) {
+function findMatchingRow_(sheet, itemId, tokenHash) {
   const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return null;
+  if (lastRow < 2) return { hasAnyForItem: false, matchRowNumber: null };
   const rows = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
-  for (var i = 0; i < rows.length; i++) {
+  var hasAnyForItem = false;
+  var matchRowNumber = null;
+  for (var i = rows.length - 1; i >= 0; i--) {
     if (String(rows[i][0] || '').trim() === itemId) {
-      return {
-        rowNumber: i + 2,
-        tokenHash: String(rows[i][3] || '').trim()
-      };
+      hasAnyForItem = true;
+      var rowHash = String(rows[i][3] || '').trim();
+      if (!rowHash || rowHash === tokenHash) {
+        matchRowNumber = i + 2;
+        break;
+      }
     }
   }
-  return null;
+  return { hasAnyForItem: hasAnyForItem, matchRowNumber: matchRowNumber };
 }
 
 function jsonOutput_(payload) {
@@ -79,9 +91,11 @@ function jsonOutput_(payload) {
 function doGet() {
   try {
     const sheet = getOrCreateSheet_();
+    const summary = getClaimSummary_(sheet);
     return jsonOutput_({
       ok: true,
-      claimedIds: getClaimedIds_(sheet)
+      claimedIds: summary.claimedIds,
+      claimCounts: summary.claimCounts
     });
   } catch (err) {
     return jsonOutput_({
@@ -103,6 +117,8 @@ function doPost(e) {
     const itemId = String(data.itemId || '').trim();
     const itemTitle = String(data.itemTitle || '').trim().slice(0, 200);
     const claimToken = String(data.claimToken || '').trim();
+    const parsedMax = parseInt(data.maxQuantity, 10);
+    const maxQuantity = !isNaN(parsedMax) && parsedMax > 0 ? Math.min(parsedMax, 99) : 1;
 
     if (!itemId) {
       return jsonOutput_({ ok: false, error: 'missing_item_id' });
@@ -115,12 +131,14 @@ function doPost(e) {
         return jsonOutput_({ ok: false, error: 'missing_token' });
       }
 
-      const existing = findRowByItemId_(sheet, itemId);
-      if (existing) {
+      const before = getClaimSummary_(sheet);
+      const currentCount = before.claimCounts[itemId] || 0;
+      if (currentCount >= maxQuantity) {
         return jsonOutput_({
           ok: false,
           error: 'already_claimed',
-          claimedIds: getClaimedIds_(sheet)
+          claimedIds: before.claimedIds,
+          claimCounts: before.claimCounts
         });
       }
 
@@ -132,9 +150,11 @@ function doPost(e) {
       ]);
       SpreadsheetApp.flush();
 
+      const after = getClaimSummary_(sheet);
       return jsonOutput_({
         ok: true,
-        claimedIds: getClaimedIds_(sheet)
+        claimedIds: after.claimedIds,
+        claimCounts: after.claimCounts
       });
     }
 
@@ -143,28 +163,34 @@ function doPost(e) {
         return jsonOutput_({ ok: false, error: 'missing_token' });
       }
 
-      const existing = findRowByItemId_(sheet, itemId);
-      if (!existing) {
+      const lookup = findMatchingRow_(sheet, itemId, hashToken_(claimToken));
+      if (!lookup.hasAnyForItem) {
+        const current = getClaimSummary_(sheet);
         return jsonOutput_({
           ok: true,
-          claimedIds: getClaimedIds_(sheet)
+          claimedIds: current.claimedIds,
+          claimCounts: current.claimCounts
         });
       }
 
-      if (existing.tokenHash && existing.tokenHash !== hashToken_(claimToken)) {
+      if (!lookup.matchRowNumber) {
+        const current = getClaimSummary_(sheet);
         return jsonOutput_({
           ok: false,
           error: 'token_mismatch',
-          claimedIds: getClaimedIds_(sheet)
+          claimedIds: current.claimedIds,
+          claimCounts: current.claimCounts
         });
       }
 
-      sheet.deleteRow(existing.rowNumber);
+      sheet.deleteRow(lookup.matchRowNumber);
       SpreadsheetApp.flush();
 
+      const after = getClaimSummary_(sheet);
       return jsonOutput_({
         ok: true,
-        claimedIds: getClaimedIds_(sheet)
+        claimedIds: after.claimedIds,
+        claimCounts: after.claimCounts
       });
     }
 

@@ -550,16 +550,16 @@
       border: 1px solid var(--evergreen);
     }
 
-    .badge-category {
-      background: var(--evergreen-soft);
-      color: var(--evergreen);
-      border: 1px solid rgba(22, 51, 41, 0.12);
+    .badge-qty {
+      background: var(--surface-warm);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
     }
 
-    .badge-store {
+    .badge-qty.is-partial {
       background: var(--gold-pale);
       color: var(--gold-deep);
-      border: 1px solid rgba(182, 144, 73, 0.28);
+      border-color: rgba(182, 144, 73, 0.45);
     }
 
     .price-tag {
@@ -1206,7 +1206,7 @@
       </div>
       <p class="section-subtitle">Items from other stores — click "I'm Getting This" to mark one off so no one buys a duplicate.</p>
 
-      <!-- Category & Store Filter Controls -->
+      <!-- Recipient Filter Controls -->
       <div class="filter-panel" id="filter-panel" aria-label="Filter wishlist items">
         <div class="filter-groups" id="filter-groups"></div>
         <button type="button" class="filter-reset" id="btn-reset-filters" hidden>Clear filters</button>
@@ -1238,10 +1238,10 @@
           <p class="claim-confirm-title" id="claim-modal-item-title"></p>
           <p class="claim-confirm-variant" id="claim-modal-item-variant" hidden></p>
         </div>
-        <p class="modal-copy">
+        <p class="modal-copy" id="claim-modal-copy">
           Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Neither Ryan nor Jill will see who claimed it.
         </p>
-        <p class="modal-subnote">
+        <p class="modal-subnote" id="claim-modal-subnote">
           Changed your mind later? This browser remembers your claim — click <strong>Show claimed</strong> above the list to undo it anytime.
         </p>
       </div>
@@ -1265,7 +1265,7 @@
         <div class="claim-confirm-box">
           <p class="claim-confirm-title" id="unclaim-modal-item-title"></p>
         </div>
-        <p class="modal-copy">
+        <p class="modal-copy" id="unclaim-modal-copy">
           This will put the gift back on the available list so other shoppers can see and claim it.
         </p>
       </div>
@@ -1319,10 +1319,12 @@
       "title": "Nike Unicorn Dri-FIT ADV Cushioned Ankle Socks (1 Pair)",
       "category": "Apparel",
       "store": "Nike",
+      "quantity": 3,
+      "unit": "pair",
       "variant": "White or Black · L (W 10-13 / M 8-12)",
       "price": "~$26",
       "url": "https://www.nike.com/t/unicorn-dri-fit-adv-cushioned-ankle-socks-1-pair-l40zE9uY/DQ7597-103",
-      "notes": "White or black colorway preferred, in size L (W 10-13 / M 8-12) on Nike's size selector."
+      "notes": "White or black colorway preferred, in size L (W 10-13 / M 8-12) on Nike's size selector. Up to 3 pairs welcome!"
     },
     {
       "id": "north-italia-gift-card",
@@ -1330,10 +1332,11 @@
       "title": "North Italia Gift Card",
       "category": "Dining & Experiences",
       "store": "North Italia",
+      "claimable": false,
       "variant": "Physical or eGift Card · Any Amount",
       "price": "Any amount",
       "url": "https://www.northitalia.com/gift-cards/",
-      "notes": "A great date-night gift for both Ryan and Jill — any amount is appreciated!"
+      "notes": "A great date-night gift for both Ryan and Jill — any amount (and multiples!) are welcome."
     }
   ]
 }
@@ -1415,11 +1418,9 @@
       // Application State
       const state = readEmbeddedData();
       let activePerson = 'ALL';
-      let activeCategory = 'ALL';
-      let activeStore = 'ALL';
 
       // Claim Sync & Spoiler-Free State
-      let claimedIds = new Set();
+      let claimCounts = {};
       let myClaims = {};
       let isSpoilerFree = false;
       let showClaimed = false;
@@ -1428,13 +1429,72 @@
       let pendingUnclaimItem = null;
       let isClaimBusy = false;
 
+      function normalizeMyClaims(rawObj) {
+        const normalized = {};
+        if (!rawObj || typeof rawObj !== 'object') return normalized;
+        Object.entries(rawObj).forEach(([id, val]) => {
+          if (Array.isArray(val)) {
+            const tokens = val.map((t) => String(t || '').trim()).filter(Boolean);
+            if (tokens.length > 0) normalized[id] = tokens;
+          } else if (typeof val === 'string' && val.trim()) {
+            normalized[id] = [val.trim()];
+          }
+        });
+        return normalized;
+      }
+
+      function getMyClaimTokens(itemId) {
+        return Array.isArray(myClaims[itemId]) ? myClaims[itemId] : [];
+      }
+
+      function getMaxQuantity(item) {
+        const q = parseInt(item && item.quantity, 10);
+        return !isNaN(q) && q > 0 ? q : 1;
+      }
+
+      function getClaimCount(itemId) {
+        return Math.max(0, Number(claimCounts[itemId]) || 0);
+      }
+
+      function getRemainingQuantity(item) {
+        return Math.max(0, getMaxQuantity(item) - getClaimCount(item.id));
+      }
+
+      function isItemClaimable(item) {
+        return !item || item.claimable !== false;
+      }
+
+      function isFullyClaimed(item) {
+        return isItemClaimable(item) && getClaimCount(item.id) >= getMaxQuantity(item);
+      }
+
+      function formatUnit(item, count) {
+        const singular = (item && item.unit ? String(item.unit).trim() : '');
+        if (!singular) return '';
+        return count === 1 ? singular : singular + 's';
+      }
+
+      function applyClaimSummary(data) {
+        const nextCounts = {};
+        if (data && data.claimCounts && typeof data.claimCounts === 'object') {
+          Object.entries(data.claimCounts).forEach(([id, count]) => {
+            const cleanId = String(id || '').trim();
+            const n = parseInt(count, 10);
+            if (cleanId && !isNaN(n) && n > 0) nextCounts[cleanId] = n;
+          });
+        } else if (data && Array.isArray(data.claimedIds)) {
+          data.claimedIds.forEach((id) => {
+            const cleanId = String(id || '').trim();
+            if (cleanId) nextCounts[cleanId] = (nextCounts[cleanId] || 0) + 1;
+          });
+        }
+        claimCounts = nextCounts;
+      }
+
       try {
         const rawClaims = localStorage.getItem(MY_CLAIMS_KEY);
         if (rawClaims) {
-          const parsedClaims = JSON.parse(rawClaims);
-          if (parsedClaims && typeof parsedClaims === 'object') {
-            myClaims = parsedClaims;
-          }
+          myClaims = normalizeMyClaims(JSON.parse(rawClaims));
         }
         isSpoilerFree = localStorage.getItem(SPOILER_FREE_KEY) === 'true';
         if (new URLSearchParams(window.location.search).has('spoiler-free')) {
@@ -1507,9 +1567,12 @@
         claimModal: document.getElementById('claim-modal'),
         claimModalItemTitle: document.getElementById('claim-modal-item-title'),
         claimModalItemVariant: document.getElementById('claim-modal-item-variant'),
+        claimModalCopy: document.getElementById('claim-modal-copy'),
+        claimModalSubnote: document.getElementById('claim-modal-subnote'),
         btnConfirmClaim: document.getElementById('btn-confirm-claim'),
         unclaimModal: document.getElementById('unclaim-modal'),
         unclaimModalItemTitle: document.getElementById('unclaim-modal-item-title'),
+        unclaimModalCopy: document.getElementById('unclaim-modal-copy'),
         btnConfirmUnclaim: document.getElementById('btn-confirm-unclaim'),
         toastRegion: document.getElementById('toast-region')
       };
@@ -1570,10 +1633,10 @@
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
-          if (!data || data.ok !== true || !Array.isArray(data.claimedIds)) {
+          if (!data || data.ok !== true || (!Array.isArray(data.claimedIds) && !data.claimCounts)) {
             throw new Error('Unexpected response format');
           }
-          claimedIds = new Set(data.claimedIds.map((id) => String(id).trim()).filter(Boolean));
+          applyClaimSummary(data);
           claimSyncState = 'ready';
         } catch (err) {
           console.warn('Unable to sync gift claims:', err);
@@ -1599,37 +1662,54 @@
       async function confirmClaimPendingItem() {
         if (!pendingClaimItem || isClaimBusy) return;
         const item = pendingClaimItem;
+        const maxQty = getMaxQuantity(item);
         isClaimBusy = true;
         dom.btnConfirmClaim.disabled = true;
         dom.btnConfirmClaim.textContent = 'Saving...';
 
-        const token = myClaims[item.id] || generateClaimToken();
+        const token = generateClaimToken();
         try {
           const data = await postClaimAction({
             action: 'claim',
             itemId: item.id,
             itemTitle: item.for ? `[${item.for}] ${item.title}` : item.title,
-            claimToken: token
+            claimToken: token,
+            maxQuantity: maxQty
           });
 
-          if (Array.isArray(data.claimedIds)) {
-            claimedIds = new Set(data.claimedIds.map((id) => String(id).trim()).filter(Boolean));
+          if (data.claimCounts || Array.isArray(data.claimedIds)) {
+            applyClaimSummary(data);
           }
 
           if (data.ok) {
-            myClaims[item.id] = token;
+            const existingTokens = getMyClaimTokens(item.id);
+            myClaims[item.id] = [...existingTokens, token];
             saveMyClaims();
-            claimedIds.add(item.id);
+            if (!data.claimCounts) {
+              claimCounts[item.id] = getClaimCount(item.id) + 1;
+            }
             claimSyncState = 'ready';
             closeModal(dom.claimModal);
             render();
-            showToast('Marked as claimed — hidden from other shoppers!');
+            const remaining = getRemainingQuantity(item);
+            if (maxQty > 1 && remaining > 0) {
+              const unitWord = formatUnit(item, remaining);
+              showToast(`Marked 1 as claimed — ${remaining} of ${maxQty}${unitWord ? ' ' + unitWord : ''} still available!`);
+            } else {
+              showToast('Marked as claimed — hidden from other shoppers!');
+            }
           } else if (data.error === 'already_claimed') {
-            claimedIds.add(item.id);
+            if (!data.claimCounts) {
+              claimCounts[item.id] = maxQty;
+            }
             claimSyncState = 'ready';
             closeModal(dom.claimModal);
             render();
-            showToast('Good timing — someone else already claimed this gift!');
+            showToast(
+              maxQty > 1
+                ? `All ${maxQty} have already been claimed!`
+                : 'Good timing — someone else already claimed this gift!'
+            );
           } else {
             throw new Error(data.error || 'Unable to claim item');
           }
@@ -1646,7 +1726,8 @@
       async function confirmUnclaimPendingItem() {
         if (!pendingUnclaimItem || isClaimBusy) return;
         const item = pendingUnclaimItem;
-        const token = myClaims[item.id];
+        const tokens = getMyClaimTokens(item.id);
+        const token = tokens[tokens.length - 1];
         if (!token) {
           closeModal(dom.unclaimModal);
           showToast('This claim was saved on another device.');
@@ -1664,20 +1745,32 @@
             claimToken: token
           });
 
-          if (Array.isArray(data.claimedIds)) {
-            claimedIds = new Set(data.claimedIds.map((id) => String(id).trim()).filter(Boolean));
+          if (data.claimCounts || Array.isArray(data.claimedIds)) {
+            applyClaimSummary(data);
           }
 
           if (data.ok) {
-            delete myClaims[item.id];
+            const nextTokens = tokens.slice(0, -1);
+            if (nextTokens.length > 0) {
+              myClaims[item.id] = nextTokens;
+            } else {
+              delete myClaims[item.id];
+            }
             saveMyClaims();
-            claimedIds.delete(item.id);
+            if (!data.claimCounts) {
+              claimCounts[item.id] = Math.max(0, getClaimCount(item.id) - 1);
+            }
             claimSyncState = 'ready';
             closeModal(dom.unclaimModal);
             render();
             showToast('Claim removed — gift is available again!');
           } else if (data.error === 'token_mismatch') {
-            delete myClaims[item.id];
+            const nextTokens = tokens.slice(0, -1);
+            if (nextTokens.length > 0) {
+              myClaims[item.id] = nextTokens;
+            } else {
+              delete myClaims[item.id];
+            }
             saveMyClaims();
             closeModal(dom.unclaimModal);
             render();
@@ -1710,14 +1803,8 @@
 
       function getFilteredItems() {
         return state.items.filter((item) => {
-          const matchPerson = activePerson === 'ALL' ||
+          return activePerson === 'ALL' ||
             (item.for || '').trim().toLowerCase() === activePerson.toLowerCase();
-          const matchCategory = activeCategory === 'ALL' ||
-            (item.category || '').trim().toLowerCase() === activeCategory.toLowerCase();
-          const storeVal = (item.store || inferStoreFromUrl(item.url)).trim();
-          const matchStore = activeStore === 'ALL' ||
-            storeVal.toLowerCase() === activeStore.toLowerCase();
-          return matchPerson && matchCategory && matchStore;
         });
       }
 
@@ -1765,104 +1852,41 @@
 
       function renderFilters() {
         const people = getUniqueValues('for');
-        const categories = getUniqueValues('category');
-        const stores = Array.from(new Set(
-          state.items.map((item) => (item.store || inferStoreFromUrl(item.url)).trim()).filter(Boolean)
-        ));
 
-        // Reset stale active filters
+        // Reset stale active filter
         if (activePerson !== 'ALL' && !people.some((p) => p.toLowerCase() === activePerson.toLowerCase())) {
           activePerson = 'ALL';
         }
-        if (activeCategory !== 'ALL' && !categories.some((c) => c.toLowerCase() === activeCategory.toLowerCase())) {
-          activeCategory = 'ALL';
-        }
-        if (activeStore !== 'ALL' && !stores.some((s) => s.toLowerCase() === activeStore.toLowerCase())) {
-          activeStore = 'ALL';
-        }
 
-        const showFilters = people.length > 1 || categories.length > 1 || stores.length > 1;
+        const showFilters = people.length > 1;
         dom.filterPanel.hidden = !showFilters || state.items.length === 0;
         dom.filterGroups.replaceChildren();
 
         if (!showFilters || state.items.length === 0) return;
 
         // Recipient ("For") filter group
-        if (people.length > 1) {
-          const personGroup = document.createElement('div');
-          personGroup.className = 'filter-group';
+        const personGroup = document.createElement('div');
+        personGroup.className = 'filter-group';
 
-          const personLabel = document.createElement('span');
-          personLabel.className = 'filter-label';
-          personLabel.textContent = 'For';
-          personGroup.appendChild(personLabel);
+        const personLabel = document.createElement('span');
+        personLabel.className = 'filter-label';
+        personLabel.textContent = 'For';
+        personGroup.appendChild(personLabel);
 
-          personGroup.appendChild(createFilterPill('All', activePerson === 'ALL', () => {
-            activePerson = 'ALL';
+        personGroup.appendChild(createFilterPill('All', activePerson === 'ALL', () => {
+          activePerson = 'ALL';
+          render();
+        }));
+
+        people.forEach((person) => {
+          personGroup.appendChild(createFilterPill(person, activePerson.toLowerCase() === person.toLowerCase(), () => {
+            activePerson = activePerson.toLowerCase() === person.toLowerCase() ? 'ALL' : person;
             render();
           }));
+        });
 
-          people.forEach((person) => {
-            personGroup.appendChild(createFilterPill(person, activePerson.toLowerCase() === person.toLowerCase(), () => {
-              activePerson = activePerson.toLowerCase() === person.toLowerCase() ? 'ALL' : person;
-              render();
-            }));
-          });
-
-          dom.filterGroups.appendChild(personGroup);
-        }
-
-        // Category filter group
-        if (categories.length > 1) {
-          const catGroup = document.createElement('div');
-          catGroup.className = 'filter-group';
-
-          const catLabel = document.createElement('span');
-          catLabel.className = 'filter-label';
-          catLabel.textContent = 'Category';
-          catGroup.appendChild(catLabel);
-
-          catGroup.appendChild(createFilterPill('All', activeCategory === 'ALL', () => {
-            activeCategory = 'ALL';
-            render();
-          }));
-
-          categories.forEach((cat) => {
-            catGroup.appendChild(createFilterPill(cat, activeCategory.toLowerCase() === cat.toLowerCase(), () => {
-              activeCategory = activeCategory.toLowerCase() === cat.toLowerCase() ? 'ALL' : cat;
-              render();
-            }));
-          });
-
-          dom.filterGroups.appendChild(catGroup);
-        }
-
-        // Store filter group
-        if (stores.length > 1) {
-          const storeGroup = document.createElement('div');
-          storeGroup.className = 'filter-group';
-
-          const storeLabel = document.createElement('span');
-          storeLabel.className = 'filter-label';
-          storeLabel.textContent = 'Store';
-          storeGroup.appendChild(storeLabel);
-
-          storeGroup.appendChild(createFilterPill('All', activeStore === 'ALL', () => {
-            activeStore = 'ALL';
-            render();
-          }));
-
-          stores.forEach((store) => {
-            storeGroup.appendChild(createFilterPill(store, activeStore.toLowerCase() === store.toLowerCase(), () => {
-              activeStore = activeStore.toLowerCase() === store.toLowerCase() ? 'ALL' : store;
-              render();
-            }));
-          });
-
-          dom.filterGroups.appendChild(storeGroup);
-        }
-
-        dom.btnResetFilters.hidden = (activePerson === 'ALL' && activeCategory === 'ALL' && activeStore === 'ALL');
+        dom.filterGroups.appendChild(personGroup);
+        dom.btnResetFilters.hidden = activePerson === 'ALL';
       }
 
       function createFilterPill(label, isActive, onClick) {
@@ -1908,9 +1932,9 @@
           return;
         }
 
-        const claimedItems = state.items.filter((item) => claimedIds.has(item.id));
+        const claimedItems = state.items.filter((item) => isFullyClaimed(item));
         if (claimedItems.length > 0) {
-          const hasOwnClaim = claimedItems.some((item) => Boolean(myClaims[item.id]));
+          const hasOwnClaim = claimedItems.some((item) => getMyClaimTokens(item.id).length > 0);
           const toggleBtn = document.createElement('button');
           toggleBtn.type = 'button';
           toggleBtn.className = 'claimed-toggle-btn' + (showClaimed ? ' is-active' : '');
@@ -1953,13 +1977,13 @@
         const claimsActive = isClaimFeatureEnabled() && !isSpoilerFree;
 
         const availableTotal = claimsActive
-          ? state.items.filter((item) => !claimedIds.has(item.id)).length
+          ? state.items.filter((item) => !isFullyClaimed(item)).length
           : total;
         const availableFiltered = claimsActive
-          ? filtered.filter((item) => !claimedIds.has(item.id))
+          ? filtered.filter((item) => !isFullyClaimed(item))
           : filtered;
         const claimedFiltered = claimsActive
-          ? filtered.filter((item) => claimedIds.has(item.id))
+          ? filtered.filter((item) => isFullyClaimed(item))
           : [];
 
         const displayed = claimsActive
@@ -2009,7 +2033,7 @@
             h3.textContent = 'No matching available items';
             p.textContent = claimedFiltered.length > 0 && !showClaimed
               ? 'Matching items in this filter have already been claimed.'
-              : 'No wishlist picks match the selected category and store combination.';
+              : 'No gift ideas match that filter.';
             const actions = document.createElement('div');
             actions.className = 'empty-actions';
             const clearBtn = document.createElement('button');
@@ -2018,8 +2042,6 @@
             clearBtn.textContent = 'Show All Available';
             clearBtn.addEventListener('click', () => {
               activePerson = 'ALL';
-              activeCategory = 'ALL';
-              activeStore = 'ALL';
               render();
             });
             actions.appendChild(clearBtn);
@@ -2044,8 +2066,12 @@
         displayed.forEach((item) => {
           const storeName = (item.store || inferStoreFromUrl(item.url)).trim();
           const safeUrl = normalizeUrl(item.url);
-          const isClaimed = claimsActive && claimedIds.has(item.id);
-          const isMine = isClaimed && Boolean(myClaims[item.id]);
+          const maxQty = getMaxQuantity(item);
+          const claimedCount = claimsActive ? getClaimCount(item.id) : 0;
+          const remainingQty = Math.max(0, maxQty - claimedCount);
+          const isClaimed = claimsActive && isFullyClaimed(item);
+          const myTokens = claimsActive ? getMyClaimTokens(item.id) : [];
+          const isMine = myTokens.length > 0;
 
           const card = document.createElement('article');
           card.className = 'wish-card' + (isClaimed ? ' is-claimed' : '');
@@ -2060,7 +2086,13 @@
           if (isClaimed) {
             const claimedBadge = document.createElement('span');
             claimedBadge.className = 'badge ' + (isMine ? 'badge-claimed-you' : 'badge-claimed');
-            claimedBadge.textContent = isMine ? 'Claimed by You' : 'Claimed';
+            if (maxQty > 1) {
+              claimedBadge.textContent = isMine
+                ? `Claimed (${maxQty} of ${maxQty})`
+                : `All ${maxQty} Claimed`;
+            } else {
+              claimedBadge.textContent = isMine ? 'Claimed by You' : 'Claimed';
+            }
             badges.appendChild(claimedBadge);
           }
 
@@ -2071,18 +2103,15 @@
             badges.appendChild(personBadge);
           }
 
-          if (item.category) {
-            const catBadge = document.createElement('span');
-            catBadge.className = 'badge badge-category';
-            catBadge.textContent = item.category;
-            badges.appendChild(catBadge);
-          }
-
-          if (storeName) {
-            const storeBadge = document.createElement('span');
-            storeBadge.className = 'badge badge-store';
-            storeBadge.textContent = storeName;
-            badges.appendChild(storeBadge);
+          if (maxQty > 1 && !isClaimed) {
+            const qtyBadge = document.createElement('span');
+            const isPartial = claimsActive && claimedCount > 0;
+            qtyBadge.className = 'badge badge-qty' + (isPartial ? ' is-partial' : '');
+            const unitPlural = formatUnit(item, maxQty);
+            qtyBadge.textContent = isPartial
+              ? `${remainingQty} of ${maxQty} left`
+              : `Up to ${maxQty}${unitPlural ? ' ' + unitPlural : ''}`;
+            badges.appendChild(qtyBadge);
           }
 
           cardTop.appendChild(badges);
@@ -2151,7 +2180,7 @@
           buyLink.append(buyLabel, arrowIcon);
           actionsWrap.appendChild(buyLink);
 
-          if (claimsActive && claimSyncState !== 'error') {
+          if (claimsActive && claimSyncState !== 'error' && isItemClaimable(item)) {
             if (isClaimed) {
               if (isMine) {
                 const undoBtn = document.createElement('button');
@@ -2162,7 +2191,9 @@
                   { tag: 'path', d: 'M20 20v-7a4 4 0 0 0-4-4H4' }
                 ]));
                 const undoLabel = document.createElement('span');
-                undoLabel.textContent = 'Undo My Claim';
+                undoLabel.textContent = myTokens.length > 1
+                  ? `Undo 1 of My Claims (${myTokens.length})`
+                  : 'Undo My Claim';
                 undoBtn.appendChild(undoLabel);
                 undoBtn.addEventListener('click', () => openUnclaimModal(item));
                 actionsWrap.appendChild(undoBtn);
@@ -2173,7 +2204,9 @@
                   { tag: 'path', d: 'M20 6L9 17l-5-5' }
                 ], { strokeWidth: '2.4' }));
                 const noteText = document.createElement('span');
-                noteText.textContent = 'Already claimed by another gift-giver';
+                noteText.textContent = maxQty > 1
+                  ? `All ${maxQty} already claimed`
+                  : 'Already claimed by another gift-giver';
                 note.appendChild(noteText);
                 actionsWrap.appendChild(note);
               }
@@ -2190,10 +2223,33 @@
                 { tag: 'path', d: 'M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' }
               ]));
               const claimLabel = document.createElement('span');
-              claimLabel.textContent = "I'm Getting This";
+              if (maxQty > 1) {
+                const unitSingle = formatUnit(item, 1);
+                const capUnit = unitSingle ? unitSingle.charAt(0).toUpperCase() + unitSingle.slice(1) : '';
+                claimLabel.textContent = capUnit ? `I'm Getting 1 ${capUnit}` : "I'm Getting One";
+              } else {
+                claimLabel.textContent = "I'm Getting This";
+              }
               claimBtn.appendChild(claimLabel);
               claimBtn.addEventListener('click', () => openClaimModal(item));
               actionsWrap.appendChild(claimBtn);
+
+              if (isMine && claimedCount > 0) {
+                const undoBtn = document.createElement('button');
+                undoBtn.type = 'button';
+                undoBtn.className = 'btn claim-btn is-undo';
+                undoBtn.appendChild(createSvg([
+                  { tag: 'polyline', points: '9 14 4 9 9 4' },
+                  { tag: 'path', d: 'M20 20v-7a4 4 0 0 0-4-4H4' }
+                ]));
+                const undoLabel = document.createElement('span');
+                undoLabel.textContent = myTokens.length > 1
+                  ? `Undo 1 of My Claims (${myTokens.length})`
+                  : 'Undo My Claim';
+                undoBtn.appendChild(undoLabel);
+                undoBtn.addEventListener('click', () => openUnclaimModal(item));
+                actionsWrap.appendChild(undoBtn);
+              }
             }
           }
 
@@ -2226,6 +2282,11 @@
 
       function openClaimModal(item) {
         pendingClaimItem = item;
+        const maxQty = getMaxQuantity(item);
+        const remaining = getRemainingQuantity(item);
+        const unitPlural = formatUnit(item, maxQty);
+        const unitSingle = formatUnit(item, 1);
+
         dom.claimModalItemTitle.textContent = item.title;
         if (item.variant) {
           dom.claimModalItemVariant.textContent = `Preferred: ${item.variant}`;
@@ -2234,12 +2295,29 @@
           dom.claimModalItemVariant.textContent = '';
           dom.claimModalItemVariant.hidden = true;
         }
+
+        if (maxQty > 1) {
+          const itemWord = unitSingle ? `1 ${unitSingle}` : '1 of these';
+          const totalWord = unitPlural ? `${maxQty} ${unitPlural}` : `${maxQty}`;
+          dom.claimModalCopy.textContent = remaining > 1
+            ? `Marking ${itemWord} as claimed updates the remaining count (up to ${totalWord} welcome). Once all ${maxQty} are claimed, it hides from other shoppers. Neither Ryan nor Jill will see who claimed it.`
+            : `This is the last of ${totalWord} wanted — marking it as claimed will hide it from other shoppers so nobody buys extras. Neither Ryan nor Jill will see who claimed it.`;
+          dom.claimModalSubnote.textContent = 'Changed your mind later? This browser remembers your claim so you can undo it anytime.';
+        } else {
+          dom.claimModalCopy.textContent = 'Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Neither Ryan nor Jill will see who claimed it.';
+          dom.claimModalSubnote.innerHTML = 'Changed your mind later? This browser remembers your claim — click <strong>Show claimed</strong> above the list to undo it anytime.';
+        }
         openModal(dom.claimModal, dom.btnConfirmClaim);
       }
 
       function openUnclaimModal(item) {
         pendingUnclaimItem = item;
+        const maxQty = getMaxQuantity(item);
+        const unitSingle = formatUnit(item, 1);
         dom.unclaimModalItemTitle.textContent = item.title;
+        dom.unclaimModalCopy.textContent = maxQty > 1
+          ? `This will remove 1 of your claims (${unitSingle ? '1 ' + unitSingle : '1 item'}) so another shopper can claim it.`
+          : 'This will put the gift back on the available list so other shoppers can see and claim it.';
         openModal(dom.unclaimModal, dom.btnConfirmUnclaim);
       }
 
@@ -2250,8 +2328,6 @@
 
       dom.btnResetFilters.addEventListener('click', () => {
         activePerson = 'ALL';
-        activeCategory = 'ALL';
-        activeStore = 'ALL';
         render();
       });
 
