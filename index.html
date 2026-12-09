@@ -1108,6 +1108,266 @@
       }
     }
 
+    /* Claim Sync, Spoiler-Free Mode & Claimed Cards */
+    .section-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .claim-status-pill,
+    .spoiler-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .claim-status-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .claim-status-pill.is-error {
+      background: var(--danger-bg);
+      border-color: rgba(155, 47, 47, 0.22);
+      color: var(--danger);
+    }
+
+    .spoiler-pill {
+      background: var(--evergreen-soft);
+      border: 1px solid rgba(22, 51, 41, 0.16);
+      color: var(--evergreen);
+    }
+
+    .spoiler-pill svg,
+    .claimed-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .claimed-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .claimed-toggle-btn:hover {
+      border-color: var(--evergreen);
+      color: var(--evergreen);
+      background: var(--evergreen-soft);
+    }
+
+    .claimed-toggle-btn.is-active {
+      background: var(--evergreen);
+      border-color: var(--evergreen);
+      color: var(--bg-cream);
+    }
+
+    .claimed-toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .card-actions-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .claim-btn {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--surface-warm);
+      color: var(--evergreen);
+      border: 1px solid var(--border-strong);
+    }
+
+    .claim-btn:hover:not(:disabled) {
+      background: var(--evergreen-soft);
+      border-color: var(--evergreen);
+      color: var(--evergreen);
+    }
+
+    .claim-btn.is-undo {
+      background: var(--surface);
+      color: var(--gold-deep);
+      border-color: rgba(182, 144, 73, 0.45);
+    }
+
+    .claim-btn.is-undo:hover:not(:disabled) {
+      background: var(--gold-pale);
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .wish-card.is-claimed {
+      background: rgba(255, 253, 249, 0.72);
+      border-color: rgba(22, 51, 41, 0.18);
+    }
+
+    .wish-card.is-claimed .card-title,
+    .wish-card.is-claimed .variant-row,
+    .wish-card.is-claimed .notes-box {
+      opacity: 0.74;
+    }
+
+    .wish-card.is-claimed .buy-btn {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+      box-shadow: none;
+    }
+
+    .wish-card.is-claimed .buy-btn:hover {
+      background: var(--surface-warm);
+      color: var(--evergreen);
+      border-color: var(--evergreen);
+    }
+
+    .badge-claimed {
+      background: var(--evergreen);
+      color: var(--bg-cream);
+      border: 1px solid var(--evergreen);
+    }
+
+    .badge-claimed-you {
+      background: var(--gold-pale);
+      color: var(--gold-deep);
+      border: 1px solid rgba(182, 144, 73, 0.48);
+    }
+
+    .claimed-other-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--evergreen-soft);
+      color: var(--evergreen);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .claimed-other-note svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .claim-confirm-box {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .claim-confirm-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--evergreen);
+      margin: 0 0 4px;
+    }
+
+    .claim-confirm-variant {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .modal-copy {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      line-height: 1.58;
+    }
+
+    .modal-copy:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-subnote {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sync-test-result {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .sync-test-result.is-visible {
+      display: block;
+    }
+
+    .sync-test-result.is-ok {
+      background: var(--evergreen-soft);
+      color: var(--evergreen);
+      border: 1px solid rgba(22, 51, 41, 0.2);
+    }
+
+    .sync-test-result.is-err {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(155, 47, 47, 0.25);
+    }
+
+    .spoiler-toggle.is-active {
+      color: var(--evergreen);
+      background: var(--evergreen-soft);
+      border-color: rgba(22, 51, 41, 0.22);
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
     /* Responsive Adjustments */
     @media (max-width: 780px) {
       .masthead {
@@ -1161,6 +1421,9 @@
       .top-accent,
       .editor-bar,
       .filter-panel,
+      .section-controls,
+      .claim-btn,
+      .claimed-other-note,
       .card-edit-controls,
       .add-item-card,
       .footer-controls,
@@ -1196,6 +1459,11 @@
         <button type="button" class="btn btn-outline-light btn-sm" id="btn-add-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add Item
+        </button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btn-claim-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Claim Sync</span>
+          <span class="sync-dot" id="claim-sync-dot" hidden aria-hidden="true"></span>
         </button>
         <button type="button" class="btn btn-outline-light btn-sm" id="btn-copy-text">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -1276,6 +1544,7 @@
           <h2 class="section-title" id="highlights-heading">Highlighted Picks</h2>
           <span class="item-count" id="item-count">2 items</span>
         </div>
+        <div class="section-controls" id="claim-controls"></div>
       </div>
 
       <!-- Category & Store Filter Controls -->
@@ -1294,6 +1563,10 @@
     <div class="container footer-inner">
       <p class="footer-note">Thank you for thinking of me — wishing you a warm &amp; joyful holiday season.</p>
       <div class="footer-controls">
+        <button type="button" class="customize-toggle spoiler-toggle" id="btn-toggle-spoiler" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          <span id="spoiler-toggle-label">Spoiler-Free Mode</span>
+        </button>
         <button type="button" class="customize-toggle" id="btn-toggle-customize" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span id="customize-toggle-label">Customize / Export HTML</span>
@@ -1395,6 +1668,88 @@
     </div>
   </div>
 
+  <!-- Confirm Gift Claim Modal -->
+  <div class="modal-backdrop" id="claim-modal" role="dialog" aria-modal="true" aria-labelledby="claim-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="claim-modal-title">Claim This Gift?</h2>
+        <button type="button" class="modal-close" data-close-modal="claim-modal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="claim-confirm-box">
+          <p class="claim-confirm-title" id="claim-modal-item-title"></p>
+          <p class="claim-confirm-variant" id="claim-modal-item-variant" hidden></p>
+        </div>
+        <p class="modal-copy">
+          Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Ryan won't see who claimed it.
+        </p>
+        <p class="modal-subnote">
+          Changed your mind later? This browser remembers your claim — click <strong>Show claimed</strong> above the list to undo it anytime.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="claim-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-claim">Yes, Mark as Claimed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Undo Claim Modal -->
+  <div class="modal-backdrop" id="unclaim-modal" role="dialog" aria-modal="true" aria-labelledby="unclaim-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="unclaim-modal-title">Undo Gift Claim?</h2>
+        <button type="button" class="modal-close" data-close-modal="unclaim-modal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="claim-confirm-box">
+          <p class="claim-confirm-title" id="unclaim-modal-item-title"></p>
+        </div>
+        <p class="modal-copy">
+          This will put the gift back on the available list so other shoppers can see and claim it.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="unclaim-modal">Keep Claimed</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-unclaim">Yes, Make Available Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claim Sync Settings Modal (Customize Mode) -->
+  <div class="modal-backdrop" id="claim-settings-modal" role="dialog" aria-modal="true" aria-labelledby="claim-settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="claim-settings-modal-title">Gift Claim Sync (Google Sheets)</h2>
+        <button type="button" class="modal-close" data-close-modal="claim-settings-modal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="claim-settings-form">
+        <div class="modal-body">
+          <p class="modal-copy">
+            Paste your Google Apps Script Web App URL (ending in <code>/exec</code>) to enable live gift claiming across all visitors. Leave blank to keep the page purely read-only.
+          </p>
+          <div class="form-field">
+            <label for="claim-field-url">Google Apps Script Web App URL</label>
+            <input type="text" inputmode="url" id="claim-field-url" placeholder="https://script.google.com/macros/s/.../exec">
+            <span class="field-hint">See <code>claim-backend/SETUP.md</code> for the 2-minute setup guide. Testing the connection never shows which gifts are claimed.</span>
+          </div>
+          <div class="sync-test-result" id="claim-test-result" role="status"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-test-claim-url">Test Connection</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="claim-settings-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Claim Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Region -->
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
@@ -1404,6 +1759,7 @@
   "title": "Ryan's Christmas Wishlist 2026",
   "eyebrow": "Holiday Edition · 2026",
   "subtitle": "A few specific favorites with preferred colors, models, and helpful notes — plus my full Amazon list if you'd like more ideas.",
+  "claimApiUrl": "",
   "amazonBanner": {
     "title": "Browse the Complete Amazon Wishlist",
     "description": "Looking for additional gift ideas or easy Prime shipping? View my full Amazon Wishlist for the complete collection.",
