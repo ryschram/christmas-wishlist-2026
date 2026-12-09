@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ryan's Christmas Wishlist 2026</title>
-  <meta name="description" content="My Amazon wishlist plus a few additional gift ideas from other stores, with preferred colors and helpful notes.">
+  <title>Ryan &amp; Jill's Christmas Wishlist 2026</title>
+  <meta name="description" content="Our Amazon wishlists plus a few additional gift ideas from other stores, with preferred colors, sizing, and helpful notes.">
   <meta name="theme-color" content="#163329">
 
   <!-- Open Graph / Social Share Preview (iMessage, WhatsApp, Email, Slack) -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Ryan's Christmas Wishlist 2026">
-  <meta property="og:description" content="My Amazon wishlist plus a few additional gift ideas from other stores, with preferred colors and helpful notes.">
-  <meta property="og:site_name" content="Ryan's Christmas Wishlist 2026">
+  <meta property="og:title" content="Ryan &amp; Jill's Christmas Wishlist 2026">
+  <meta property="og:description" content="Our Amazon wishlists plus a few additional gift ideas from other stores, with preferred colors, sizing, and helpful notes.">
+  <meta property="og:site_name" content="Ryan &amp; Jill's Christmas Wishlist 2026">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Ryan's Christmas Wishlist 2026">
-  <meta name="twitter:description" content="My Amazon wishlist plus a few additional gift ideas from other stores, with preferred colors and helpful notes.">
+  <meta name="twitter:title" content="Ryan &amp; Jill's Christmas Wishlist 2026">
+  <meta name="twitter:description" content="Our Amazon wishlists plus a few additional gift ideas from other stores, with preferred colors, sizing, and helpful notes.">
 
   <!-- Bespoke Inline Holiday Star Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23163329'/%3E%3Cpath d='M32 11l4.4 16.6L53 32l-16.6 4.4L32 53l-4.4-16.6L11 32l16.6-4.4z' fill='%23DFC48C'/%3E%3C/svg%3E">
@@ -205,7 +205,8 @@
       letter-spacing: -0.02em;
       color: var(--evergreen);
       margin: 0 auto 14px;
-      max-width: 18ch;
+      max-width: 24ch;
+      text-wrap: balance;
     }
 
     .masthead-subtitle {
@@ -310,9 +311,10 @@
       z-index: 1;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: stretch;
       gap: 10px;
       flex-shrink: 0;
+      min-width: 245px;
     }
 
     .amazon-cta {
@@ -320,6 +322,7 @@
       min-height: 48px;
       font-size: 0.9375rem;
       border-radius: 10px;
+      justify-content: space-between;
     }
 
     /* Section Header + Filter Bar */
@@ -501,6 +504,12 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       line-height: 1.25;
+    }
+
+    .badge-person {
+      background: var(--evergreen);
+      color: var(--gold-light);
+      border: 1px solid var(--evergreen);
     }
 
     .badge-category {
@@ -1126,9 +1135,9 @@
         <span id="masthead-eyebrow">Season's Greetings</span>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.2 8.3L22.5 12l-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z"/></svg>
       </div>
-      <h1 id="page-heading">Ryan's Christmas Wishlist 2026</h1>
+      <h1 id="page-heading">Ryan &amp; Jill's Christmas Wishlist 2026</h1>
       <p class="masthead-subtitle" id="page-subtitle">
-        My Amazon wishlist plus a few additional gift ideas from other stores, with preferred colors and helpful notes.
+        Our Amazon wishlists plus a few additional gift ideas from other stores, with preferred colors, sizing, and helpful notes.
       </p>
     </div>
   </header>
@@ -1138,7 +1147,7 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z"/></svg>
     </div>
 
-    <!-- Amazon Wishlist Top Banner -->
+    <!-- Amazon Wishlists Top Banner -->
     <section class="amazon-banner" aria-labelledby="amazon-banner-title">
       <svg class="amazon-banner-pattern" viewBox="0 0 200 200" fill="none" aria-hidden="true">
         <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
@@ -1149,21 +1158,29 @@
       <div class="amazon-banner-content">
         <div class="amazon-eyebrow">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-          <span>Amazon Wishlist</span>
+          <span id="amazon-banner-eyebrow">Amazon Wishlists</span>
         </div>
-        <h2 id="amazon-banner-title">Browse My Amazon Wishlist</h2>
-        <p id="amazon-banner-desc">Most of my wishlist lives on Amazon, with easy Prime shipping and automatic purchase tracking.</p>
+        <h2 id="amazon-banner-title">Browse Our Amazon Wishlists</h2>
+        <p id="amazon-banner-desc">Most of our wishlists live on Amazon, with easy Prime shipping and automatic purchase tracking.</p>
       </div>
 
-      <div class="amazon-banner-actions">
+      <div class="amazon-banner-actions" id="amazon-banner-actions">
         <a
-          id="amazon-wishlist-link"
           class="btn btn-gold amazon-cta"
           href="https://www.amazon.com/hz/wishlist/ls/2UMFM9KCBRA7O?ref_=wl_share"
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span>View Amazon Wishlist</span>
+          <span>Ryan's Amazon Wishlist</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+        <a
+          class="btn btn-gold amazon-cta"
+          href="https://www.amazon.com/hz/wishlist/ls/J0FFPCD17GFG?ref_=wl_share"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Jill's Amazon Wishlist</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
         </a>
       </div>
@@ -1194,7 +1211,7 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="footer-note">Thank you for thinking of me — wishing you a warm &amp; joyful holiday season.</p>
+      <p class="footer-note">Thank you for thinking of us — wishing you a warm &amp; joyful holiday season.</p>
       <div class="footer-controls">
         <button type="button" class="footer-toggle spoiler-toggle" id="btn-toggle-spoiler" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1219,7 +1236,7 @@
           <p class="claim-confirm-variant" id="claim-modal-item-variant" hidden></p>
         </div>
         <p class="modal-copy">
-          Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Ryan won't see who claimed it.
+          Marking this gift as claimed hides it from other shoppers so nobody buys a duplicate. Neither Ryan nor Jill will see who claimed it.
         </p>
         <p class="modal-subnote">
           Changed your mind later? This browser remembers your claim — click <strong>Show claimed</strong> above the list to undo it anytime.
@@ -1262,18 +1279,29 @@
   <!-- Canonical Wishlist Data -->
   <script id="wishlist-data" type="application/json">
 {
-  "title": "Ryan's Christmas Wishlist 2026",
+  "title": "Ryan & Jill's Christmas Wishlist 2026",
   "eyebrow": "Season's Greetings",
-  "subtitle": "My Amazon wishlist plus a few additional gift ideas from other stores, with preferred colors and helpful notes.",
+  "subtitle": "Our Amazon wishlists plus a few additional gift ideas from other stores, with preferred colors, sizing, and helpful notes.",
   "claimApiUrl": "https://script.google.com/macros/s/AKfycbwmFcPmtW2ouPPUPCKl7PFRE5JqDn3xT4utPk-Rm5iaar0Yoad1cn3LeOHtxx4GgDpNuA/exec",
   "amazonBanner": {
-    "title": "Browse My Amazon Wishlist",
-    "description": "Most of my wishlist lives on Amazon, with easy Prime shipping and automatic purchase tracking.",
-    "url": "https://www.amazon.com/hz/wishlist/ls/2UMFM9KCBRA7O?ref_=wl_share"
+    "eyebrow": "Amazon Wishlists",
+    "title": "Browse Our Amazon Wishlists",
+    "description": "Most of our wishlists live on Amazon, with easy Prime shipping and automatic purchase tracking.",
+    "links": [
+      {
+        "label": "Ryan's Amazon Wishlist",
+        "url": "https://www.amazon.com/hz/wishlist/ls/2UMFM9KCBRA7O?ref_=wl_share"
+      },
+      {
+        "label": "Jill's Amazon Wishlist",
+        "url": "https://www.amazon.com/hz/wishlist/ls/J0FFPCD17GFG?ref_=wl_share"
+      }
+    ]
   },
   "items": [
     {
       "id": "leatherology-slim-id-card-case",
+      "for": "Ryan",
       "title": "Leatherology Slim ID Card Case",
       "category": "Everyday Carry",
       "store": "Leatherology",
@@ -1361,6 +1389,7 @@
 
       // Application State
       const state = readEmbeddedData();
+      let activePerson = 'ALL';
       let activeCategory = 'ALL';
       let activeStore = 'ALL';
 
@@ -1434,9 +1463,10 @@
         eyebrow: document.getElementById('masthead-eyebrow'),
         pageHeading: document.getElementById('page-heading'),
         pageSubtitle: document.getElementById('page-subtitle'),
+        amazonEyebrow: document.getElementById('amazon-banner-eyebrow'),
         amazonTitle: document.getElementById('amazon-banner-title'),
         amazonDesc: document.getElementById('amazon-banner-desc'),
-        amazonLink: document.getElementById('amazon-wishlist-link'),
+        amazonActions: document.getElementById('amazon-banner-actions'),
         itemCount: document.getElementById('item-count'),
         claimControls: document.getElementById('claim-controls'),
         filterPanel: document.getElementById('filter-panel'),
@@ -1549,7 +1579,7 @@
           const data = await postClaimAction({
             action: 'claim',
             itemId: item.id,
-            itemTitle: item.title,
+            itemTitle: item.for ? `[${item.for}] ${item.title}` : item.title,
             claimToken: token
           });
 
@@ -1651,12 +1681,14 @@
 
       function getFilteredItems() {
         return state.items.filter((item) => {
+          const matchPerson = activePerson === 'ALL' ||
+            (item.for || '').trim().toLowerCase() === activePerson.toLowerCase();
           const matchCategory = activeCategory === 'ALL' ||
             (item.category || '').trim().toLowerCase() === activeCategory.toLowerCase();
           const storeVal = (item.store || inferStoreFromUrl(item.url)).trim();
           const matchStore = activeStore === 'ALL' ||
             storeVal.toLowerCase() === activeStore.toLowerCase();
-          return matchCategory && matchStore;
+          return matchPerson && matchCategory && matchStore;
         });
       }
 
@@ -1669,22 +1701,50 @@
         if (state.subtitle) dom.pageSubtitle.textContent = state.subtitle;
 
         if (state.amazonBanner) {
-          dom.amazonTitle.textContent = state.amazonBanner.title || 'Browse My Amazon Wishlist';
-          dom.amazonDesc.textContent = state.amazonBanner.description || '';
-          const safeAmazonUrl = normalizeUrl(state.amazonBanner.url);
-          if (safeAmazonUrl) {
-            dom.amazonLink.href = safeAmazonUrl;
+          if (state.amazonBanner.eyebrow && dom.amazonEyebrow) {
+            dom.amazonEyebrow.textContent = state.amazonBanner.eyebrow;
           }
+          dom.amazonTitle.textContent = state.amazonBanner.title || 'Browse Our Amazon Wishlists';
+          dom.amazonDesc.textContent = state.amazonBanner.description || '';
+
+          const links = Array.isArray(state.amazonBanner.links) && state.amazonBanner.links.length > 0
+            ? state.amazonBanner.links
+            : (state.amazonBanner.url
+                ? [{ label: 'View Amazon Wishlist', url: state.amazonBanner.url }]
+                : []);
+
+          dom.amazonActions.replaceChildren();
+          links.forEach((entry) => {
+            const safeAmazonUrl = normalizeUrl(entry.url);
+            if (!safeAmazonUrl) return;
+            const a = document.createElement('a');
+            a.className = 'btn btn-gold amazon-cta';
+            a.href = safeAmazonUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = entry.label || 'View Amazon Wishlist';
+            const arrow = createSvg([
+              { tag: 'line', x1: '7', y1: '17', x2: '17', y2: '7' },
+              { tag: 'polyline', points: '7 7 17 7 17 17' }
+            ], { strokeWidth: '2.2' });
+            a.append(labelSpan, arrow);
+            dom.amazonActions.appendChild(a);
+          });
         }
       }
 
       function renderFilters() {
+        const people = getUniqueValues('for');
         const categories = getUniqueValues('category');
         const stores = Array.from(new Set(
           state.items.map((item) => (item.store || inferStoreFromUrl(item.url)).trim()).filter(Boolean)
         ));
 
-        // Reset stale active filters if an item was removed/edited
+        // Reset stale active filters
+        if (activePerson !== 'ALL' && !people.some((p) => p.toLowerCase() === activePerson.toLowerCase())) {
+          activePerson = 'ALL';
+        }
         if (activeCategory !== 'ALL' && !categories.some((c) => c.toLowerCase() === activeCategory.toLowerCase())) {
           activeCategory = 'ALL';
         }
@@ -1692,14 +1752,39 @@
           activeStore = 'ALL';
         }
 
-        const showFilters = categories.length > 1 || stores.length > 1;
+        const showFilters = people.length > 1 || categories.length > 1 || stores.length > 1;
         dom.filterPanel.hidden = !showFilters || state.items.length === 0;
         dom.filterGroups.replaceChildren();
 
         if (!showFilters || state.items.length === 0) return;
 
+        // Recipient ("For") filter group
+        if (people.length > 1) {
+          const personGroup = document.createElement('div');
+          personGroup.className = 'filter-group';
+
+          const personLabel = document.createElement('span');
+          personLabel.className = 'filter-label';
+          personLabel.textContent = 'For';
+          personGroup.appendChild(personLabel);
+
+          personGroup.appendChild(createFilterPill('All', activePerson === 'ALL', () => {
+            activePerson = 'ALL';
+            render();
+          }));
+
+          people.forEach((person) => {
+            personGroup.appendChild(createFilterPill(person, activePerson.toLowerCase() === person.toLowerCase(), () => {
+              activePerson = activePerson.toLowerCase() === person.toLowerCase() ? 'ALL' : person;
+              render();
+            }));
+          });
+
+          dom.filterGroups.appendChild(personGroup);
+        }
+
         // Category filter group
-        if (categories.length > 0) {
+        if (categories.length > 1) {
           const catGroup = document.createElement('div');
           catGroup.className = 'filter-group';
 
@@ -1724,7 +1809,7 @@
         }
 
         // Store filter group
-        if (stores.length > 0) {
+        if (stores.length > 1) {
           const storeGroup = document.createElement('div');
           storeGroup.className = 'filter-group';
 
@@ -1748,7 +1833,7 @@
           dom.filterGroups.appendChild(storeGroup);
         }
 
-        dom.btnResetFilters.hidden = (activeCategory === 'ALL' && activeStore === 'ALL');
+        dom.btnResetFilters.hidden = (activePerson === 'ALL' && activeCategory === 'ALL' && activeStore === 'ALL');
       }
 
       function createFilterPill(label, isActive, onClick) {
@@ -1874,11 +1959,11 @@
 
           if (total === 0) {
             h3.textContent = 'No additional gift ideas yet';
-            p.textContent = 'Check out my Amazon Wishlist above for gift ideas.';
+            p.textContent = 'Check out our Amazon Wishlists above for gift ideas.';
             empty.append(h3, p);
           } else if (claimsActive && availableTotal === 0 && !showClaimed) {
             h3.textContent = 'All additional gift ideas have been claimed!';
-            p.textContent = 'Check out my Amazon Wishlist above for more gift ideas — or reveal claimed items if you need to undo one.';
+            p.textContent = 'Check out our Amazon Wishlists above for more gift ideas — or reveal claimed items if you need to undo one.';
             const actions = document.createElement('div');
             actions.className = 'empty-actions';
             const revealBtn = document.createElement('button');
@@ -1903,6 +1988,7 @@
             clearBtn.className = 'btn btn-secondary';
             clearBtn.textContent = 'Show All Available';
             clearBtn.addEventListener('click', () => {
+              activePerson = 'ALL';
               activeCategory = 'ALL';
               activeStore = 'ALL';
               render();
@@ -1947,6 +2033,13 @@
             claimedBadge.className = 'badge ' + (isMine ? 'badge-claimed-you' : 'badge-claimed');
             claimedBadge.textContent = isMine ? 'Claimed by You' : 'Claimed';
             badges.appendChild(claimedBadge);
+          }
+
+          if (item.for) {
+            const personBadge = document.createElement('span');
+            personBadge.className = 'badge badge-person';
+            personBadge.textContent = `For ${item.for}`;
+            badges.appendChild(personBadge);
           }
 
           if (item.category) {
@@ -2127,6 +2220,7 @@
       dom.btnConfirmUnclaim.addEventListener('click', confirmUnclaimPendingItem);
 
       dom.btnResetFilters.addEventListener('click', () => {
+        activePerson = 'ALL';
         activeCategory = 'ALL';
         activeStore = 'ALL';
         render();
