@@ -833,8 +833,7 @@
       gap: 8px;
     }
 
-    .claim-status-pill,
-    .spoiler-pill {
+    .claim-status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -843,9 +842,6 @@
       font-size: 0.78rem;
       font-weight: 600;
       line-height: 1.2;
-    }
-
-    .claim-status-pill {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--ink-muted);
@@ -857,13 +853,6 @@
       color: var(--danger);
     }
 
-    .spoiler-pill {
-      background: var(--evergreen-soft);
-      border: 1px solid rgba(22, 51, 41, 0.16);
-      color: var(--evergreen);
-    }
-
-    .spoiler-pill svg,
     .claimed-toggle-btn svg {
       width: 14px;
       height: 14px;
@@ -1784,22 +1773,7 @@
           : 'Spoiler-Free Mode';
 
         dom.claimControls.replaceChildren();
-        if (!enabled) return;
-
-        if (isSpoilerFree) {
-          const pill = document.createElement('span');
-          pill.className = 'spoiler-pill';
-          pill.appendChild(createSvg([
-            { tag: 'path', d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94' },
-            { tag: 'path', d: 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19' },
-            { tag: 'line', x1: '1', y1: '1', x2: '23', y2: '23' }
-          ]));
-          const label = document.createElement('span');
-          label.textContent = 'Spoiler-Free Mode On';
-          pill.appendChild(label);
-          dom.claimControls.appendChild(pill);
-          return;
-        }
+        if (!enabled || isSpoilerFree) return;
 
         if (claimSyncState === 'loading') {
           const loadingPill = document.createElement('span');
